@@ -1,0 +1,3400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <title>BütçePro — Aylık Bütçe ve Günlük Harcama Takibi</title>
+    <style>
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-soft: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --brand-50: #eef2ff;
+            --brand-100: #e0e7ff;
+            --brand-500: #6366f1;
+            --brand-600: #4f46e5;
+            --brand-700: #4338ca;
+            --emerald-50: #ecfdf5;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --rose-50: #fff1f2;
+            --rose-100: #ffe4e6;
+            --rose-500: #f43f5e;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+            --amber-50: #fffbeb;
+            --amber-100: #fef3c7;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 18px 36px -12px rgba(15, 23, 42, 0.16);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-page: #0b1120;
+                --bg-card: #111827;
+                --bg-subtle: #1e293b;
+                --bg-input: #0f172a;
+                --text-main: #f8fafc;
+                --text-secondary: #e2e8f0;
+                --text-muted: #94a3b8;
+                --border-soft: #1e293b;
+                --border-strong: #334155;
+                --brand-50: rgba(79, 70, 229, 0.18);
+                --brand-100: rgba(99, 102, 241, 0.25);
+                --emerald-50: rgba(16, 185, 129, 0.15);
+                --rose-50: rgba(244, 63, 94, 0.15);
+                --rose-100: rgba(244, 63, 94, 0.22);
+                --amber-50: rgba(245, 158, 11, 0.15);
+                --amber-100: rgba(245, 158, 11, 0.22);
+                --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+                --shadow-md: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+                --shadow-lg: 0 20px 40px -12px rgba(0, 0, 0, 0.65);
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Yardımcı Sınıflar */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1-5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2-5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-5 { gap: 1.25rem; }
+        .gap-6 { gap: 1.5rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-5 > * + * { margin-top: 1.25rem; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .w-full { width: 100%; }
+        .shrink-0 { flex-shrink: 0; }
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .container-max {
+            width: 100%;
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        @media (min-width: 640px) {
+            .container-max {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .container-max {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+
+        /* Üst Header & Sekmeler */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .brand-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-500));
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .brand-title span {
+            color: var(--brand-600);
+        }
+
+        .brand-sub {
+            margin: 0;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .period-picker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.75rem;
+            padding: 0.375rem 0.75rem;
+        }
+
+        .period-picker label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .period-picker input[type="month"] {
+            border: 0;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            font-family: inherit;
+        }
+
+        /* Butonlar & Form Elemanları */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            border-radius: 0.75rem;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.25;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+            min-height: 2.35rem;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-600);
+            color: #ffffff;
+            box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.35);
+        }
+        .btn-primary:hover {
+            background-color: var(--brand-700);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+            border-color: var(--border-soft);
+        }
+        .btn-secondary:hover {
+            border-color: var(--border-strong);
+            background-color: var(--bg-card);
+        }
+
+        .btn-soft-indigo {
+            background-color: var(--brand-50);
+            color: var(--brand-700);
+            border-color: var(--brand-100);
+        }
+        .btn-soft-indigo:hover {
+            background-color: var(--brand-100);
+        }
+
+        .btn-danger {
+            background-color: var(--rose-600);
+            color: #ffffff;
+        }
+        .btn-danger:hover {
+            background-color: var(--rose-700);
+        }
+
+        .btn-ghost-icon {
+            padding: 0.4rem;
+            min-height: 2rem;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 0.6rem;
+        }
+        .btn-ghost-icon:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .input-control, .select-control {
+            width: 100%;
+            min-height: 2.6rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-soft);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        .input-control:focus, .select-control:focus {
+            border-color: var(--brand-500);
+            background-color: var(--bg-card);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .input-prefix-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-prefix {
+            position: absolute;
+            left: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .input-prefix-wrap .input-control {
+            padding-left: 1.95rem;
+        }
+
+        /* Veri Açılır Menüsü */
+        .menu-wrap {
+            position: relative;
+        }
+        .menu-popover {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 0.4rem);
+            width: 13.5rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.875rem;
+            box-shadow: var(--shadow-lg);
+            padding: 0.35rem;
+            z-index: 60;
+        }
+        .menu-item {
+            width: 100%;
+            justify-content: flex-start;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.6rem;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        .menu-item:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+        .menu-divider {
+            height: 1px;
+            background-color: var(--border-soft);
+            margin: 0.3rem 0.4rem;
+        }
+
+        /* Sayfa Sekme Barı & Göstergeler */
+        .page-bar {
+            background-color: var(--bg-subtle);
+            border-top: 1px solid var(--border-soft);
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .page-bar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .segmented-tabs {
+            display: inline-flex;
+            padding: 0.22rem;
+            border-radius: 0.8rem;
+            background-color: var(--border-soft);
+            gap: 0.2rem;
+        }
+
+        .tab-btn {
+            border: 0;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.42rem 0.8rem;
+            border-radius: 0.62rem;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-card);
+            color: var(--brand-700);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .page-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .page-dot {
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 9999px;
+            border: 0;
+            padding: 0;
+            background-color: var(--border-strong);
+            cursor: pointer;
+            transition: width 0.25s ease, background-color 0.25s ease;
+        }
+
+        .page-dot.active {
+            width: 1.75rem;
+            background-color: var(--brand-600);
+        }
+
+        .swipe-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* 2 Sayfalı Yatay Kaydırma (Swipe) Motoru */
+        .swipe-viewport {
+            position: relative;
+            width: 100%;
+            overflow-x: clip;
+            overflow-y: visible;
+            touch-action: pan-y pinch-zoom;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .swipe-viewport input,
+        .swipe-viewport select,
+        .swipe-viewport textarea,
+        .swipe-viewport button,
+        .swipe-viewport table,
+        .swipe-viewport canvas {
+            user-select: auto;
+            -webkit-user-select: auto;
+        }
+
+        .page-track {
+            display: flex;
+            width: 200%;
+            transform: translate3d(0%, 0, 0);
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .page-track.is-dragging {
+            transition: none !important;
+        }
+
+        .page-track.show-day-page {
+            transform: translate3d(-50%, 0, 0);
+        }
+
+        .page-panel {
+            width: 50%;
+            flex: 0 0 50%;
+            min-width: 0;
+        }
+
+        .edge-nav-btn {
+            display: none;
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 30;
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-soft);
+            border-radius: 1rem;
+            padding: 0.75rem 0.45rem;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .edge-nav-btn:hover {
+            background-color: var(--brand-600);
+            color: #ffffff;
+            border-color: var(--brand-600);
+        }
+        .edge-nav-btn.right-edge { right: 0.65rem; }
+        .edge-nav-btn.left-edge { left: 0.65rem; }
+        .edge-label {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        @media (min-width: 1024px) {
+            .edge-nav-btn.desktop-visible {
+                display: inline-flex;
+            }
+        }
+
+        /* Kartlar ve Grid Sistemleri */
+        .main-content {
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-soft);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+        @media (min-width: 640px) {
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        .grid-kpi {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        @media (min-width: 640px) {
+            .grid-kpi {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .grid-kpi {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1.25rem;
+            }
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .grid-main {
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+            }
+            .col-left-4 { grid-column: span 4 / span 4; }
+            .col-right-8 { grid-column: span 8 / span 8; }
+            .col-left-7 { grid-column: span 7 / span 7; }
+            .col-right-5 { grid-column: span 5 / span 5; }
+        }
+
+        .grid-charts {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.25rem;
+        }
+        @media (min-width: 768px) {
+            .grid-charts {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .chart-full-span {
+                grid-column: span 2 / span 2;
+            }
+        }
+
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            .grid-2-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .grid-categories {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+        @media (min-width: 640px) {
+            .grid-categories {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .grid-categories {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        /* KPI Kartları */
+        .kpi-label {
+            margin: 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            margin: 0.35rem 0 0;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .kpi-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .kpi-footer {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 0.6rem;
+            border-radius: 9999px;
+            background-color: var(--bg-subtle);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.35s ease, background-color 0.25s ease;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .alert-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            background-color: var(--rose-50);
+            border: 1px solid var(--rose-100);
+            margin-bottom: 1.25rem;
+        }
+
+        /* Canvas Grafik Kutuları */
+        .chart-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .chart-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .chart-sub {
+            margin: 0.15rem 0 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 230px;
+        }
+
+        .canvas-wrap.tall {
+            height: 225px;
+        }
+
+        .canvas-wrap.compact {
+            height: 195px;
+        }
+
+        .canvas-wrap canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-empty {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Kategori Kartları */
+        .cat-tile {
+            width: 100%;
+            text-align: left;
+            padding: 0.95rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-soft);
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+        .cat-tile:hover {
+            background-color: var(--bg-card);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-sm);
+        }
+        .cat-tile.selected {
+            background-color: var(--brand-50);
+            border-color: var(--brand-600);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+        }
+
+        /* Tablolar */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.86rem;
+        }
+
+        table.data-table thead th {
+            padding: 0.75rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-soft);
+            white-space: nowrap;
+        }
+
+        table.data-table thead th.sortable {
+            cursor: pointer;
+        }
+        table.data-table thead th.sortable:hover {
+            color: var(--text-main);
+        }
+
+        table.data-table tbody td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border-soft);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+
+        table.data-table tbody tr:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .pill-cat {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 0.55rem;
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pill-pay {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 0.45rem;
+            background-color: var(--brand-50);
+            color: var(--brand-700);
+            font-size: 0.74rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Günlük Özet Sayfası (Sayfa 2) */
+        .day-hero-card {
+            background: linear-gradient(135deg, var(--brand-600), var(--brand-700));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.45);
+        }
+
+        .days-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+
+        .day-pill {
+            flex-shrink: 0;
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-soft);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        .day-pill:hover {
+            border-color: var(--brand-500);
+        }
+        .day-pill.active {
+            background-color: var(--brand-600);
+            border-color: var(--brand-600);
+            color: #ffffff;
+        }
+
+        .day-cat-row {
+            padding: 0.8rem 0.9rem;
+            border-radius: 0.75rem;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-soft);
+        }
+
+        /* Modallar & Toast */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background-color: rgba(15, 23, 42, 0.56);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-panel {
+            width: 100%;
+            max-width: 30rem;
+            max-height: 90vh;
+            overflow-y: auto;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-soft);
+            border-radius: 1.15rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast-stack {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 22rem;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #0f172a;
+            box-shadow: var(--shadow-lg);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .app-footer {
+            padding-top: 1.25rem;
+            padding-bottom: 2rem;
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bildirim Alanı -->
+    <div id="toastContainer" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Onay Modalı -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-panel">
+            <div class="flex items-center gap-3" style="margin-bottom:0.75rem;">
+                <div class="kpi-icon" style="background:var(--amber-100);color:var(--amber-600);" data-icon="alert-triangle"></div>
+                <h3 id="confirmTitle" style="margin:0;font-size:1.05rem;font-weight:800;">Emin misiniz?</h3>
+            </div>
+            <p id="confirmMessage" style="margin:0 0 1.25rem;font-size:0.86rem;color:var(--text-muted);">Bu işlemi geri alamazsınız.</p>
+            <div class="flex justify-end gap-2-5">
+                <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Vazgeç</button>
+                <button id="confirmOkBtn" type="button" class="btn btn-danger">Evet, Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aylık Bütçe Düzenleme Modalı -->
+    <div id="budgetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+        <div class="modal-panel">
+            <div class="flex items-center justify-between" style="margin-bottom:0.75rem;">
+                <h3 id="budgetModalTitle" class="flex items-center gap-2" style="margin:0;font-size:1.05rem;font-weight:800;">
+                    <span data-icon="wallet" style="color:var(--brand-600);"></span>
+                    <span>Aylık Bütçe Hedefi (<span id="modalBudgetMonthLabel"></span>)</span>
+                </h3>
+                <button type="button" class="btn btn-ghost-icon" onclick="closeBudgetModal()" aria-label="Kapat" data-icon="x"></button>
+            </div>
+            <p style="margin:0 0 1rem;font-size:0.84rem;color:var(--text-muted);">Seçili ay için toplam bütçe limitinizi belirleyin.</p>
+            <form id="budgetForm" class="space-y-4">
+                <div>
+                    <label for="budgetInput" class="field-label">Aylık Bütçe Limiti (₺)</label>
+                    <div class="input-prefix-wrap">
+                        <span class="input-prefix">₺</span>
+                        <input type="number" id="budgetInput" class="input-control" step="100" min="0" required placeholder="Örn: 35000">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="closeBudgetModal()">İptal</button>
+                    <button type="submit" class="btn btn-primary">Bütçeyi Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Harcama Düzenleme Modalı -->
+    <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-panel">
+            <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+                <h3 id="editModalTitle" class="flex items-center gap-2" style="margin:0;font-size:1.05rem;font-weight:800;">
+                    <span data-icon="edit" style="color:var(--brand-600);"></span>
+                    <span>Harcamayı Düzenle</span>
+                </h3>
+                <button type="button" class="btn btn-ghost-icon" onclick="closeEditModal()" aria-label="Kapat" data-icon="x"></button>
+            </div>
+            <form id="editForm" class="space-y-4">
+                <input type="hidden" id="editId">
+                <div class="grid-2-col">
+                    <div>
+                        <label for="editAmount" class="field-label">Tutar (₺) *</label>
+                        <input type="number" id="editAmount" class="input-control" step="0.01" min="0.01" required>
+                    </div>
+                    <div>
+                        <label for="editDate" class="field-label">Tarih *</label>
+                        <input type="date" id="editDate" class="input-control" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="editDescription" class="field-label">Açıklama / Not *</label>
+                    <input type="text" id="editDescription" class="input-control" required>
+                </div>
+                <div class="grid-2-col">
+                    <div>
+                        <label for="editCategory" class="field-label">Kategori</label>
+                        <select id="editCategory" class="select-control"></select>
+                    </div>
+                    <div>
+                        <label for="editPayment" class="field-label">Ödeme Yöntemi</label>
+                        <select id="editPayment" class="select-control">
+                            <option value="Kredi Kartı">Kredi Kartı</option>
+                            <option value="Banka Kartı">Banka Kartı</option>
+                            <option value="Nakit">Nakit</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">İptal</button>
+                    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dışarıdan Erişilebilir Yayınlama Rehberi Modalı -->
+    <div id="publishModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+        <div class="modal-panel">
+            <div class="flex items-center justify-between" style="margin-bottom:0.85rem;">
+                <h3 id="publishModalTitle" class="flex items-center gap-2" style="margin:0;font-size:1.05rem;font-weight:800;">
+                    <span data-icon="globe" style="color:var(--brand-600);"></span>
+                    <span>Dışarıdan Erişilebilir Sayfa Olarak Yayınla</span>
+                </h3>
+                <button type="button" class="btn btn-ghost-icon" onclick="closePublishModal()" aria-label="Kapat" data-icon="x"></button>
+            </div>
+            <div class="space-y-3" style="font-size:0.84rem;color:var(--text-secondary);">
+                <p style="margin:0;color:var(--text-muted);">Bu uygulama tek bir <strong>index.html</strong> dosyası olarak harici kütüphane olmadan çalışır. Ücretsiz hosting servisleriyle hemen yayınlayabilirsiniz:</p>
+                <div style="padding:0.85rem;border-radius:0.8rem;background:var(--emerald-50);border:1px solid var(--border-soft);">
+                    <strong style="display:block;margin-bottom:0.25rem;color:var(--emerald-700);">1. GitHub Pages</strong>
+                    <span style="font-size:0.78rem;color:var(--text-secondary);">Deponuza <code>index.html</code> dosyasını yükleyin, ardından <strong>Settings &rarr; Pages</strong> menüsünden <code>main</code> dalını seçip kaydedin.</span>
+                </div>
+                <div style="padding:0.85rem;border-radius:0.8rem;background:var(--brand-50);border:1px solid var(--border-soft);">
+                    <strong style="display:block;margin-bottom:0.25rem;color:var(--brand-700);">2. Netlify Drop</strong>
+                    <span style="font-size:0.78rem;color:var(--text-secondary);"><code>index.html</code> dosyasını <strong>app.netlify.com/drop</strong> sayfasına sürükleyip bırakarak anında paylaşılabilir HTTPS bağlantısı alın.</span>
+                </div>
+                <div style="padding:0.85rem;border-radius:0.8rem;background:var(--bg-subtle);border:1px solid var(--border-soft);">
+                    <strong style="display:block;margin-bottom:0.25rem;">3. Cloudflare Pages / Vercel</strong>
+                    <span style="font-size:0.78rem;color:var(--text-secondary);">Statik HTML dosyanızı veya GitHub deponuzu bağlayarak küresel CDN üzerinden erişime açın.</span>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2" style="margin-top:1.25rem;">
+                <button type="button" class="btn btn-secondary" onclick="downloadHTMLFile()">
+                    <span data-icon="download"></span>
+                    <span>index.html İndir</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="closePublishModal()">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gizli JSON İçe Aktarma Girdisi -->
+    <input type="file" id="jsonImportInput" accept=".json,application/json" class="hidden" onchange="handleJSONImport(event)">
+
+    <!-- Üst Header -->
+    <header class="app-header">
+        <div class="container-max header-top">
+            <div class="brand-box">
+                <div class="brand-logo" data-icon="pie-chart"></div>
+                <div>
+                    <h1 class="brand-title">Bütçe<span>Pro</span></h1>
+                    <p class="brand-sub">Aylık Bütçe &amp; Günlük Harcama Takibi</p>
+                </div>
+            </div>
+
+            <div class="period-picker">
+                <span data-icon="calendar" style="color:var(--brand-600);"></span>
+                <label for="selectedMonthInput">Dönem:</label>
+                <input type="month" id="selectedMonthInput" onchange="onMonthChange(this.value)">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" class="btn btn-soft-indigo" onclick="openPublishModal()" title="Dışarıdan erişilebilir yayınlama rehberi">
+                    <span data-icon="globe"></span>
+                    <span>Yayınlama</span>
+                </button>
+
+                <button type="button" class="btn btn-secondary" onclick="loadDemoData()" title="Seçili ay için örnek harcamalar yükle">
+                    <span data-icon="sparkles" style="color:var(--amber-500);"></span>
+                    <span>Örnek Veri</span>
+                </button>
+
+                <div id="dataMenuWrap" class="menu-wrap">
+                    <button type="button" class="btn btn-secondary" onclick="toggleDataMenu(event)">
+                        <span data-icon="database"></span>
+                        <span>Veri</span>
+                        <span data-icon="chevron-down"></span>
+                    </button>
+                    <div id="dataMenuPopover" class="menu-popover hidden">
+                        <button type="button" class="btn menu-item" onclick="exportCSV(); closeDataMenu();">
+                            <span data-icon="table" style="color:var(--emerald-600);"></span>
+                            <span>CSV İndir</span>
+                        </button>
+                        <button type="button" class="btn menu-item" onclick="exportJSON(); closeDataMenu();">
+                            <span data-icon="file-code" style="color:var(--brand-600);"></span>
+                            <span>JSON Dışa Aktar</span>
+                        </button>
+                        <button type="button" class="btn menu-item" onclick="triggerJSONImport(); closeDataMenu();">
+                            <span data-icon="upload" style="color:var(--brand-600);"></span>
+                            <span>JSON İçe Aktar</span>
+                        </button>
+                        <div class="menu-divider"></div>
+                        <button type="button" class="btn menu-item" style="color:var(--rose-600);" onclick="confirmResetAll(); closeDataMenu();">
+                            <span data-icon="rotate-ccw"></span>
+                            <span>Verileri Sıfırla</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="openBudgetModal()">
+                    <span data-icon="sliders"></span>
+                    <span>Bütçe Belirle</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sekmeler, Sayfa Göstergeleri ve Kaydırma İpucu -->
+        <div class="page-bar">
+            <div class="container-max page-bar-inner">
+                <div class="segmented-tabs" role="tablist" aria-label="Sayfa seçimi">
+                    <button id="tabPage1" type="button" role="tab" aria-selected="true" class="tab-btn active" onclick="goToPage(0, true)">
+                        <span data-icon="layout"></span>
+                        <span>1. Bütçe &amp; Harcamalar</span>
+                    </button>
+                    <button id="tabPage2" type="button" role="tab" aria-selected="false" class="tab-btn" onclick="goToPage(1, true)">
+                        <span data-icon="calendar-check"></span>
+                        <span>2. Günlük Özet &amp; Takvim</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="page-dots" aria-hidden="true">
+                        <button id="dotPage1" type="button" class="page-dot active" onclick="goToPage(0, true)" title="1. Sayfa"></button>
+                        <button id="dotPage2" type="button" class="page-dot" onclick="goToPage(1, true)" title="2. Sayfa"></button>
+                    </div>
+                    <div class="swipe-hint">
+                        <span data-icon="move-horizontal" style="color:var(--brand-600);"></span>
+                        <span id="swipeHintText">Sola kaydırın veya &rarr; ok tuşuna basın</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2 Sayfalı Kaydırılabilir Gövde -->
+    <div id="swipeViewport" class="swipe-viewport">
+        <button id="edgeNextBtn" type="button" class="edge-nav-btn right-edge desktop-visible" onclick="goToPage(1, true)" title="Günlük Özet & Takvim sayfasına geç">
+            <span class="edge-label">Günlük Özet</span>
+            <span data-icon="chevron-right"></span>
+        </button>
+
+        <button id="edgePrevBtn" type="button" class="edge-nav-btn left-edge" onclick="goToPage(0, true)" title="1. Bütçe & Harcamalar sayfasına dön">
+            <span data-icon="chevron-left"></span>
+            <span class="edge-label">Bütçe Paneli</span>
+        </button>
+
+        <div id="pageTrack" class="page-track">
+            <!-- ===================================================== -->
+            <!-- SAYFA 1: AYLIK BÜTÇE, KATEGORİLER, GRAFİKLER & TABLO   -->
+            <!-- ===================================================== -->
+            <div class="page-panel">
+                <main class="container-max main-content space-y-6">
+
+                    <!-- Bütçe Aşımı Uyarısı -->
+                    <div id="budgetAlertBanner" class="alert-banner hidden">
+                        <div class="flex items-center gap-3">
+                            <div class="kpi-icon" style="background:var(--rose-100);color:var(--rose-600);" data-icon="alert-octagon"></div>
+                            <div>
+                                <div style="font-size:0.88rem;font-weight:800;color:var(--rose-700);">Aylık Bütçe Limiti Aşıldı!</div>
+                                <div id="budgetAlertText" style="font-size:0.78rem;color:var(--text-secondary);">Seçili ay için belirlenen bütçe hedefi geçildi.</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="openBudgetModal()">Bütçeyi Güncelle</button>
+                    </div>
+
+                    <!-- Özet KPI Kartları -->
+                    <section class="grid-kpi">
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Aylık Bütçe Hedefi</p>
+                                    <h2 id="statTotalBudget" class="kpi-value">₺0,00</h2>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--brand-50);color:var(--brand-600);" data-icon="target"></div>
+                            </div>
+                            <div class="kpi-footer">
+                                <span id="statBudgetMonthLabel">Dönem</span>
+                                <button type="button" class="btn btn-ghost-icon" style="padding:0.15rem 0.4rem;min-height:auto;color:var(--brand-600);font-size:0.75rem;" onclick="openBudgetModal()">
+                                    Düzenle <span data-icon="edit"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Toplam Harcanan</p>
+                                    <h2 id="statTotalExpense" class="kpi-value" style="color:var(--rose-600);">₺0,00</h2>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--rose-50);color:var(--rose-600);" data-icon="trending-down"></div>
+                            </div>
+                            <div class="kpi-footer">
+                                <span id="statTransactionCount">0 adet işlem</span>
+                                <span id="statDailyAvgPace" style="font-weight:600;color:var(--text-secondary);">Günlük Ort: ₺0,00</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Kalan Bütçe</p>
+                                    <h2 id="statRemainingBudget" class="kpi-value" style="color:var(--emerald-600);">₺0,00</h2>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--emerald-50);color:var(--emerald-600);" data-icon="piggy-bank"></div>
+                            </div>
+                            <div class="kpi-footer">
+                                <span id="statRemainingStatus" style="font-weight:600;color:var(--emerald-600);">Bütçe dahilinde</span>
+                                <span id="statTopCategory" class="truncate" style="max-width:120px;">En çok: -</span>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Harcama Yüzdesi</p>
+                                    <div class="flex items-center gap-2" style="margin-top:0.35rem;">
+                                        <h2 id="statUsagePercent" class="kpi-value" style="margin:0;">%0</h2>
+                                        <span id="statUsageBadge" class="badge" style="background:var(--emerald-50);color:var(--emerald-700);">İyi</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--amber-50);color:var(--amber-600);" data-icon="gauge"></div>
+                            </div>
+                            <div style="margin-top:0.95rem;">
+                                <div class="progress-track">
+                                    <div id="budgetProgressBar" class="progress-fill" style="width:0%;background:var(--emerald-500);"></div>
+                                </div>
+                                <div id="statDailyBudgetTarget" style="margin-top:0.4rem;font-size:0.72rem;color:var(--text-muted);">Günlük bütçe hedefi: ₺0,00</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Harcama Ekleme Formu & 3 Grafik -->
+                    <section class="grid-main">
+                        <div class="col-left-4 space-y-5">
+                            <!-- Yeni Harcama Ekle -->
+                            <div class="card">
+                                <h3 class="flex items-center gap-2" style="margin:0 0 1rem;font-size:1rem;font-weight:800;">
+                                    <span data-icon="plus-circle" style="color:var(--brand-600);"></span>
+                                    <span>Yeni Harcama Ekle</span>
+                                </h3>
+                                <form id="expenseForm" class="space-y-4">
+                                    <div>
+                                        <label for="expAmount" class="field-label">Tutar (₺) *</label>
+                                        <div class="input-prefix-wrap">
+                                            <span class="input-prefix">₺</span>
+                                            <input type="number" id="expAmount" class="input-control" step="0.01" min="0.01" required placeholder="0.00">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="expCategory" class="field-label">Kategori *</label>
+                                        <select id="expCategory" class="select-control"></select>
+                                    </div>
+
+                                    <div>
+                                        <label for="expDescription" class="field-label">Açıklama / Not *</label>
+                                        <input type="text" id="expDescription" class="input-control" required placeholder="Örn: Haftalık market alışverişi">
+                                    </div>
+
+                                    <div class="grid-2-col">
+                                        <div>
+                                            <label for="expDate" class="field-label">Tarih *</label>
+                                            <input type="date" id="expDate" class="input-control" required>
+                                        </div>
+                                        <div>
+                                            <label for="expPayment" class="field-label">Ödeme Türü</label>
+                                            <select id="expPayment" class="select-control">
+                                                <option value="Kredi Kartı">Kredi Kartı</option>
+                                                <option value="Banka Kartı">Banka Kartı</option>
+                                                <option value="Nakit">Nakit</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-full" style="padding:0.7rem 1rem;">
+                                        <span data-icon="check"></span>
+                                        <span>Harcamayı Kaydet</span>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Özel Kategori Ekle -->
+                            <div class="card">
+                                <h4 class="kpi-label flex items-center gap-1-5" style="margin-bottom:0.75rem;">
+                                    <span data-icon="tag" style="color:var(--brand-600);"></span>
+                                    <span>Özel Kategori Ekle</span>
+                                </h4>
+                                <form id="customCategoryForm" class="space-y-3">
+                                    <div class="flex gap-2">
+                                        <input type="text" id="customCategoryName" class="input-control" required placeholder="Örn: Evcil Hayvan, Spor...">
+                                        <button type="submit" class="btn btn-secondary shrink-0" style="font-weight:700;">Ekle</button>
+                                    </div>
+                                    <div class="grid-2-col">
+                                        <div>
+                                            <label for="customCategoryIcon" class="field-label">İkon</label>
+                                            <select id="customCategoryIcon" class="select-control">
+                                                <option value="🏷️">🏷️ Etiket</option>
+                                                <option value="🐾">🐾 Evcil Hayvan</option>
+                                                <option value="🏋️">🏋️ Spor</option>
+                                                <option value="✈️">✈️ Seyahat</option>
+                                                <option value="🎁">🎁 Hediye</option>
+                                                <option value="💻">💻 Teknoloji</option>
+                                                <option value="☕">☕ Kahve/Keyif</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="customCategoryColor" class="field-label">Renk</label>
+                                            <div class="flex items-center gap-2">
+                                                <input type="color" id="customCategoryColor" value="#06b6d4" style="width:2.6rem;height:2.35rem;border:1px solid var(--border-soft);border-radius:0.6rem;background:transparent;cursor:pointer;padding:0.1rem;">
+                                                <span style="font-size:0.74rem;color:var(--text-muted);">Grafik rengi</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Sağ 8 Kolon: 3 Native Canvas Grafik -->
+                        <div class="col-right-8 grid-charts">
+                            <!-- 1. Kategori Bazlı Dağılım (Halka Grafik) -->
+                            <div class="card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3 class="chart-title">Kategori Bazlı Dağılım</h3>
+                                        <p class="chart-sub">Harcamaların kategori payı (%)</p>
+                                    </div>
+                                    <span data-icon="pie-chart" style="color:var(--text-muted);"></span>
+                                </div>
+                                <div class="canvas-wrap">
+                                    <canvas id="categoryDoughnutCanvas"></canvas>
+                                    <div id="emptyDoughnutState" class="canvas-empty hidden">Bu ay için kategori harcaması bulunmuyor</div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Bütçe vs. Harcanan Karşılaştırması -->
+                            <div class="card chart-card">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3 class="chart-title">Bütçe vs. Harcanan</h3>
+                                        <p class="chart-sub">Hedef bütçe, gerçekleşen ve kalan tutar</p>
+                                    </div>
+                                    <span data-icon="scale" style="color:var(--text-muted);"></span>
+                                </div>
+                                <div class="canvas-wrap">
+                                    <canvas id="budgetComparisonCanvas"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- 3. Günlük Harcama Trendi (Tam Genişlik) -->
+                            <div class="card chart-card chart-full-span">
+                                <div class="chart-header">
+                                    <div>
+                                        <h3 class="chart-title">Günlük Harcama Trendi</h3>
+                                        <p class="chart-sub">Ay içindeki günlük harcamalar — güne tıklayarak 2. sayfada günlük özeti açabilirsiniz</p>
+                                    </div>
+                                    <button type="button" class="btn btn-ghost-icon" style="color:var(--brand-600);font-size:0.78rem;" onclick="goToPage(1, true)">
+                                        <span>Günlük Özet</span>
+                                        <span data-icon="arrow-right"></span>
+                                    </button>
+                                </div>
+                                <div class="canvas-wrap tall">
+                                    <canvas id="dailyTrendCanvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Kategori Dağılım Kartları & Kategori Özet Tablosu -->
+                    <section class="card space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Kategori Bazlı Harcama Özeti ve Tablosu</h3>
+                                <p style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--text-muted);">Kartlara veya satırlara tıklayarak aşağıdaki harcama listesini o kategoriye göre filtreleyebilirsiniz.</p>
+                            </div>
+                            <button id="clearCategoryFilterBtn" type="button" class="btn btn-soft-indigo hidden" onclick="setCategoryFilter('ALL')">
+                                Filtreyi Temizle
+                            </button>
+                        </div>
+
+                        <div id="categoryBreakdownGrid" class="grid-categories"></div>
+
+                        <div class="table-wrap" style="border:1px solid var(--border-soft);border-radius:0.85rem;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th class="text-center">İşlem Adedi</th>
+                                        <th class="text-right">Toplam Harcama</th>
+                                        <th class="text-right">Harcama Payı</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categorySummaryTableBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Detaylı Harcama Tablosu -->
+                    <section class="card" style="padding:0;overflow:hidden;">
+                        <div class="flex flex-wrap items-center justify-between gap-4" style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border-soft);">
+                            <div>
+                                <h3 style="margin:0;font-size:1.08rem;font-weight:800;">Detaylı Harcama Tablosu</h3>
+                                <p style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--text-muted);">Arama, tarih, kategori ve ödeme türü filtreleri ile sütun sıralaması desteklenir.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" id="searchInput" class="input-control" style="width:auto;min-width:170px;" oninput="renderTable()" placeholder="Açıklama ara...">
+                                <input type="date" id="filterDate" class="input-control" style="width:auto;" onchange="renderTable()" title="Tarihe göre filtrele">
+                                <select id="filterCategory" class="select-control" style="width:auto;" onchange="renderMainDashboard()">
+                                    <option value="ALL">Tüm Kategoriler</option>
+                                </select>
+                                <select id="filterPayment" class="select-control" style="width:auto;" onchange="renderTable()">
+                                    <option value="ALL">Tüm Ödeme Türleri</option>
+                                    <option value="Kredi Kartı">Kredi Kartı</option>
+                                    <option value="Banka Kartı">Banka Kartı</option>
+                                    <option value="Nakit">Nakit</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" onclick="toggleSort('date')">Tarih <span data-icon="arrow-up-down"></span></th>
+                                        <th class="sortable" onclick="toggleSort('category')">Kategori <span data-icon="arrow-up-down"></span></th>
+                                        <th class="sortable" onclick="toggleSort('description')">Açıklama <span data-icon="arrow-up-down"></span></th>
+                                        <th class="sortable" onclick="toggleSort('payment')">Ödeme Yöntemi <span data-icon="arrow-up-down"></span></th>
+                                        <th class="sortable text-right" onclick="toggleSort('amount')">Tutar <span data-icon="arrow-up-down"></span></th>
+                                        <th class="text-center" style="width:6.5rem;">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expensesTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="emptyTableState" class="hidden text-center" style="padding:3rem 1rem;">
+                            <div class="kpi-icon" style="margin:0 auto 0.75rem;background:var(--bg-subtle);color:var(--text-muted);" data-icon="receipt"></div>
+                            <div style="font-weight:700;font-size:0.95rem;">Seçili kriterlere uygun harcama bulunamadı</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">Yeni harcama girebilir veya üst menüden "Örnek Veri" ile test edebilirsiniz.</div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+
+            <!-- ===================================================== -->
+            <!-- SAYFA 2: GÜNLÜK HARCAMA ÖZETİ, TAKVİM & GÜN SONU TOPLAMI  -->
+            <!-- ===================================================== -->
+            <div class="page-panel">
+                <main class="container-max main-content space-y-6">
+
+                    <!-- Tarih Seçici & Hızlı Gün Geçişleri -->
+                    <section class="card space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-1-5" style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--brand-600);">
+                                    <span data-icon="calendar-days"></span>
+                                    <span>Günlük Detay ve Gün Sonu Raporu</span>
+                                </div>
+                                <h2 id="dayPageHeading" style="margin:0.2rem 0 0;font-size:1.35rem;font-weight:800;">Seçili Gün Özeti</h2>
+                                <p style="margin:0.15rem 0 0;font-size:0.8rem;color:var(--text-muted);">Takvimden başka tarih seçin veya sayfayı sağa kaydırarak 1. sayfaya dönün.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" class="btn btn-secondary" onclick="shiftSummaryDate(-1)">
+                                    <span data-icon="chevron-left"></span>
+                                    <span>Önceki Gün</span>
+                                </button>
+
+                                <input type="date" id="summaryDateInput" class="input-control" style="width:auto;background:var(--brand-50);border-color:var(--brand-100);font-weight:700;" onchange="onSummaryDateChange(this.value)">
+
+                                <button type="button" class="btn btn-soft-indigo" onclick="goToTodaySummary()">Bugün</button>
+
+                                <button type="button" class="btn btn-secondary" onclick="shiftSummaryDate(1)">
+                                    <span>Sonraki Gün</span>
+                                    <span data-icon="chevron-right"></span>
+                                </button>
+
+                                <button type="button" class="btn btn-primary" onclick="goToPage(0, true)">
+                                    <span data-icon="arrow-left"></span>
+                                    <span>1. Sayfa</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="padding-top:0.75rem;border-top:1px solid var(--border-soft);">
+                            <div class="flex items-center justify-between gap-2" style="margin-bottom:0.5rem;">
+                                <span style="font-size:0.76rem;font-weight:700;color:var(--text-secondary);">Seçili Aydaki Harcama Günleri:</span>
+                                <span id="activeMonthDaysBadge" style="font-size:0.72rem;color:var(--text-muted);"></span>
+                            </div>
+                            <div id="expenseDaysStrip" class="days-strip"></div>
+                        </div>
+                    </section>
+
+                    <!-- Günlük Özet KPI Kartları -->
+                    <section class="grid-kpi">
+                        <div class="card day-hero-card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label" style="color:rgba(255,255,255,0.82);">Gün Sonu Toplamı</p>
+                                    <h3 id="dayEndTotal" class="kpi-value" style="color:#ffffff;">₺0,00</h3>
+                                </div>
+                                <div class="kpi-icon" style="background:rgba(255,255,255,0.18);color:#ffffff;" data-icon="sigma"></div>
+                            </div>
+                            <p id="dayEndDateCaption" style="margin:0.9rem 0 0;font-size:0.78rem;color:rgba(255,255,255,0.88);font-weight:600;">-</p>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Günlük İşlem Sayısı</p>
+                                    <h3 id="dayTxCount" class="kpi-value">0 İşlem</h3>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--bg-subtle);color:var(--text-secondary);" data-icon="list"></div>
+                            </div>
+                            <p id="dayAvgTx" style="margin:0.9rem 0 0;font-size:0.78rem;color:var(--text-muted);">İşlem ortalaması: ₺0,00</p>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Aylık Günlük Limit</p>
+                                    <h3 id="dayDailyPaceLimit" class="kpi-value">₺0,00</h3>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--emerald-50);color:var(--emerald-600);" data-icon="calendar-range"></div>
+                            </div>
+                            <p id="dayPaceComparison" style="margin:0.9rem 0 0;font-size:0.78rem;font-weight:600;color:var(--emerald-600);">Günlük hedef kontrol ediliyor</p>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="kpi-label">Günün Lider Kategorisi</p>
+                                    <h3 id="dayTopCategoryName" class="kpi-value truncate" style="font-size:1.25rem;">-</h3>
+                                </div>
+                                <div class="kpi-icon" style="background:var(--amber-50);color:var(--amber-600);" data-icon="award"></div>
+                            </div>
+                            <p id="dayTopCategoryAmount" style="margin:0.9rem 0 0;font-size:0.78rem;color:var(--text-muted);">Tutar: ₺0,00</p>
+                        </div>
+                    </section>
+
+                    <!-- Günlük Kategori Kırılımı + Günlük Grafik + Hızlı Ekleme -->
+                    <section class="grid-main">
+                        <div class="col-left-7 card flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2" style="margin-bottom:1rem;">
+                                    <div>
+                                        <h3 style="margin:0;font-size:1.05rem;font-weight:800;">Günlük Kategori Kırılımı</h3>
+                                        <p style="margin:0.15rem 0 0;font-size:0.78rem;color:var(--text-muted);">Seçili günde hangi kategoriye ne kadar harcandı?</p>
+                                    </div>
+                                    <span id="dayCatCountBadge" class="badge" style="background:var(--bg-subtle);color:var(--text-secondary);">0 Kategori</span>
+                                </div>
+                                <div id="dayCategoryBreakdownList" class="space-y-3"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between" style="margin-top:1.25rem;padding-top:0.85rem;border-top:1px solid var(--border-soft);font-size:0.88rem;">
+                                <span style="font-weight:700;color:var(--text-secondary);">Seçili Gün Toplamı:</span>
+                                <span id="dayFooterTotal" style="font-weight:800;font-size:1.05rem;">₺0,00</span>
+                            </div>
+                        </div>
+
+                        <div class="col-right-5 space-y-5">
+                            <div class="card">
+                                <h3 class="chart-title">Günlük Harcama Grafiği</h3>
+                                <p class="chart-sub" style="margin-bottom:0.65rem;">Seçili günün kategori bazlı dağılımı</p>
+                                <div class="canvas-wrap compact">
+                                    <canvas id="dayCategoryCanvas"></canvas>
+                                    <div id="emptyDayChartState" class="canvas-empty hidden">Bu tarihte harcama kaydı yok</div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <h3 class="flex items-center gap-1-5" style="margin:0 0 0.75rem;font-size:0.96rem;font-weight:800;">
+                                    <span data-icon="plus" style="color:var(--brand-600);"></span>
+                                    <span>Seçili Güne Hızlı Harcama Ekle</span>
+                                </h3>
+                                <form id="dayQuickAddForm" class="space-y-3">
+                                    <div class="grid-2-col">
+                                        <div>
+                                            <label for="dayExpAmount" class="field-label">Tutar (₺)</label>
+                                            <input type="number" id="dayExpAmount" class="input-control" step="0.01" min="0.01" required placeholder="0.00">
+                                        </div>
+                                        <div>
+                                            <label for="dayExpCategory" class="field-label">Kategori</label>
+                                            <select id="dayExpCategory" class="select-control"></select>
+                                        </div>
+                                    </div>
+                                    <div class="grid-2-col">
+                                        <input type="text" id="dayExpDescription" class="input-control" required placeholder="Açıklama (örn: Akşam yemeği)">
+                                        <select id="dayExpPayment" class="select-control">
+                                            <option value="Kredi Kartı">Kredi Kartı</option>
+                                            <option value="Banka Kartı">Banka Kartı</option>
+                                            <option value="Nakit">Nakit</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-full">Seçili Güne Kaydet</button>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Seçili Günün Harcama Listesi -->
+                    <section class="card" style="padding:0;overflow:hidden;">
+                        <div class="flex items-center justify-between gap-3" style="padding:1.15rem 1.5rem;border-bottom:1px solid var(--border-soft);">
+                            <div>
+                                <h3 id="dayItemizedTitle" style="margin:0;font-size:1.02rem;font-weight:800;">Seçili Günün Harcamaları</h3>
+                                <p style="margin:0.1rem 0 0;font-size:0.76rem;color:var(--text-muted);">Bu tarihte kaydedilen tüm harcama kalemleri</p>
+                            </div>
+                            <span id="dayItemizedTotalBadge" class="badge" style="padding:0.35rem 0.75rem;background:var(--brand-50);color:var(--brand-700);font-size:0.8rem;">₺0,00</span>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th>Açıklama</th>
+                                        <th>Ödeme Yöntemi</th>
+                                        <th class="text-right">Tutar</th>
+                                        <th class="text-center" style="width:6.5rem;">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dayExpensesTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="emptyDayTableState" class="hidden text-center" style="padding:2.5rem 1rem;">
+                            <div style="font-weight:700;font-size:0.9rem;">Seçili tarihte henüz harcama kaydedilmemiş.</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.25rem;">Yukarıdaki formdan bu güne hızlıca harcama ekleyebilirsiniz.</div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <footer class="container-max app-footer">
+        <div class="flex items-center justify-center gap-2" style="margin-bottom:0.5rem;">
+            <button id="footerBtn1" type="button" class="btn btn-primary" style="min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;" onclick="goToPage(0, true)">1. Bütçe &amp; Harcamalar</button>
+            <button id="footerBtn2" type="button" class="btn btn-secondary" style="min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;" onclick="goToPage(1, true)">2. Günlük Özet &amp; Takvim</button>
+        </div>
+        <div>BütçePro • Sıfır dış bağımlılık • Veriler tarayıcınızdaki LocalStorage alanında saklanır.</div>
+    </footer>
+
+    <script>
+        // --- SATIR İÇİ (INLINE) SVG İKON KÜTÜPHANESİ ---
+        const SVG_ICONS = {
+            'pie-chart': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
+            'calendar': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+            'calendar-check': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>',
+            'calendar-days': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>',
+            'calendar-range': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M7 14h10M7 18h7"/></svg>',
+            'globe': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+            'sparkles': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+            'database': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>',
+            'chevron-down': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+            'chevron-left': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+            'chevron-right': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+            'table': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+            'file-code': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m10 13-2 2 2 2M14 17l2-2-2-2"/></svg>',
+            'upload': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+            'download': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+            'rotate-ccw': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+            'sliders': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
+            'layout': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+            'move-horizontal': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+            'alert-triangle': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+            'alert-octagon': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+            'target': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+            'trending-down': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+            'piggy-bank': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><circle cx="16" cy="11" r="1"/></svg>',
+            'gauge': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+            'plus-circle': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+            'plus': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+            'check': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+            'tag': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+            'scale': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
+            'arrow-right': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+            'arrow-left': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+            'arrow-up-down': '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>',
+            'receipt': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+            'sigma': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V4H6l6 8-6 8h12v-3"/></svg>',
+            'list': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+            'award': '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+            'wallet': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+            'edit': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+            'trash': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+            'x': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+        };
+
+        function hydrateIcons(root = document) {
+            root.querySelectorAll('[data-icon]').forEach((el) => {
+                const name = el.getAttribute('data-icon');
+                if (SVG_ICONS[name]) {
+                    el.innerHTML = SVG_ICONS[name];
+                }
+            });
+        }
+
+        // --- KATEGORİLER VE KALICI VERİ YAPISI ---
+        const DEFAULT_CATEGORIES = [
+            { name: 'Yemek & Market', color: '#10b981', icon: '🛒' },
+            { name: 'Ulaşım', color: '#f59e0b', icon: '🚌' },
+            { name: 'Faturalar', color: '#6366f1', icon: '🏠' },
+            { name: 'Eğlence & Sosyal', color: '#8b5cf6', icon: '🎉' },
+            { name: 'Eğitim & Kitap', color: '#3b82f6', icon: '📚' },
+            { name: 'Sağlık', color: '#ef4444', icon: '🩺' },
+            { name: 'Alışveriş', color: '#ec4899', icon: '🛍️' },
+            { name: 'Diğer', color: '#64748b', icon: '📦' }
+        ];
+
+        const EXTRA_COLORS = ['#06b6d4', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#e11d48'];
+        const STORAGE_KEY = 'butcepro_standalone_v1';
+        const LEGACY_KEYS = ['butcepro_v4_data', 'butcepro_v3_data', 'butcepro_v2_data'];
+
+        let appData = {
+            selectedMonth: getCurrentMonthString(),
+            selectedSummaryDate: getTodayISOString(),
+            budgetsByMonth: {},
+            expenses: [],
+            customCategories: []
+        };
+
+        let currentPage = 0; // 0: Sayfa 1 (Bütçe & Harcamalar), 1: Sayfa 2 (Günlük Özet & Takvim)
+        let sortState = { field: 'date', direction: 'desc' };
+
+        // Günlük trend grafiğindeki tıklanabilir çubukların koordinatları
+        let dailyChartHitAreas = [];
+
+        // --- UYGULAMA BAŞLANGICI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            hydrateIcons(document);
+            loadFromStorage();
+
+            const monthEl = document.getElementById('selectedMonthInput');
+            const summaryDateEl = document.getElementById('summaryDateInput');
+            if (monthEl) monthEl.value = appData.selectedMonth;
+            if (summaryDateEl) summaryDateEl.value = appData.selectedSummaryDate;
+            setDefaultDateForMonth(appData.selectedMonth);
+
+            populateCategorySelects();
+            setupSwipeGestures();
+            setupDailyChartClick();
+            setupMenuAndModalEvents();
+
+            goToPage(0, false);
+            renderAll();
+        });
+
+        function getCurrentMonthString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function getTodayISOString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function setDefaultDateForMonth(monthStr) {
+            const todayStr = getTodayISOString();
+            const expDateEl = document.getElementById('expDate');
+            if (!expDateEl) return;
+            expDateEl.value = todayStr.startsWith(monthStr) ? todayStr : `${monthStr}-01`;
+        }
+
+        // --- MENÜ VE MODAL ETKİLEŞİMLERİ ---
+        function toggleDataMenu(e) {
+            if (e) e.stopPropagation();
+            const popover = document.getElementById('dataMenuPopover');
+            if (popover) popover.classList.toggle('hidden');
+        }
+
+        function closeDataMenu() {
+            const popover = document.getElementById('dataMenuPopover');
+            if (popover) popover.classList.add('hidden');
+        }
+
+        function setupMenuAndModalEvents() {
+            document.addEventListener('click', (e) => {
+                const wrap = document.getElementById('dataMenuWrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    closeDataMenu();
+                }
+            });
+
+            ['confirmModal', 'budgetModal', 'editModal', 'publishModal'].forEach((id) => {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                renderAll();
+            });
+        }
+
+        // --- 2 SAYFALI GEÇİŞ, KLAVYE & KAYDIRMA (SWIPE) ---
+        function goToPage(index, animate = true) {
+            const target = index === 1 ? 1 : 0;
+            currentPage = target;
+
+            const track = document.getElementById('pageTrack');
+            const tab1 = document.getElementById('tabPage1');
+            const tab2 = document.getElementById('tabPage2');
+            const dot1 = document.getElementById('dotPage1');
+            const dot2 = document.getElementById('dotPage2');
+            const fBtn1 = document.getElementById('footerBtn1');
+            const fBtn2 = document.getElementById('footerBtn2');
+            const edgeNext = document.getElementById('edgeNextBtn');
+            const edgePrev = document.getElementById('edgePrevBtn');
+            const hint = document.getElementById('swipeHintText');
+
+            if (track) {
+                track.style.transform = '';
+                if (!animate) {
+                    track.classList.add('is-dragging');
+                } else {
+                    track.classList.remove('is-dragging');
+                }
+                track.classList.toggle('show-day-page', target === 1);
+            }
+
+            if (target === 1) {
+                if (tab1) {
+                    tab1.classList.remove('active');
+                    tab1.setAttribute('aria-selected', 'false');
+                }
+                if (tab2) {
+                    tab2.classList.add('active');
+                    tab2.setAttribute('aria-selected', 'true');
+                }
+                if (dot1 && dot2) {
+                    dot1.classList.remove('active');
+                    dot2.classList.add('active');
+                }
+                if (fBtn1 && fBtn2) {
+                    fBtn1.className = 'btn btn-secondary';
+                    fBtn2.className = 'btn btn-primary';
+                    fBtn1.style.cssText = 'min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;';
+                    fBtn2.style.cssText = 'min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;';
+                }
+                if (edgeNext) edgeNext.classList.remove('desktop-visible');
+                if (edgePrev) edgePrev.classList.add('desktop-visible');
+                if (hint) hint.textContent = 'Sağa kaydırın veya ← ok tuşuna basarak dönün';
+                renderDaySummaryPage();
+            } else {
+                if (tab1) {
+                    tab1.classList.add('active');
+                    tab1.setAttribute('aria-selected', 'true');
+                }
+                if (tab2) {
+                    tab2.classList.remove('active');
+                    tab2.setAttribute('aria-selected', 'false');
+                }
+                if (dot1 && dot2) {
+                    dot1.classList.add('active');
+                    dot2.classList.remove('active');
+                }
+                if (fBtn1 && fBtn2) {
+                    fBtn1.className = 'btn btn-primary';
+                    fBtn2.className = 'btn btn-secondary';
+                    fBtn1.style.cssText = 'min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;';
+                    fBtn2.style.cssText = 'min-height:auto;padding:0.3rem 0.75rem;font-size:0.74rem;';
+                }
+                if (edgeNext) edgeNext.classList.add('desktop-visible');
+                if (edgePrev) edgePrev.classList.remove('desktop-visible');
+                if (hint) hint.textContent = 'Sola kaydırın veya → ok tuşuna basın';
+                renderCharts(getMonthExpenses(), getActiveBudget());
+            }
+
+            if (!animate && track) {
+                requestAnimationFrame(() => track.classList.remove('is-dragging'));
+            }
+        }
+
+        function setupSwipeGestures() {
+            const viewport = document.getElementById('swipeViewport');
+            const track = document.getElementById('pageTrack');
+            if (!viewport || !track) return;
+
+            let startX = 0;
+            let startY = 0;
+            let lastX = 0;
+            let lastTime = 0;
+            let velocityX = 0;
+            let deltaX = 0;
+            let tracking = false;
+            let horizontalLock = false;
+            let pointerId = null;
+
+            const isBlockedTarget = (el) => {
+                if (!el || typeof el.closest !== 'function') return false;
+                return Boolean(el.closest('input, select, textarea, option, button, a, label, canvas, table, .table-wrap, .days-strip'));
+            };
+
+            const isAnyModalOpen = () => {
+                return Boolean(document.querySelector('.modal-backdrop:not(.hidden)'));
+            };
+
+            const startGesture = (x, y, target) => {
+                if (isAnyModalOpen() || isBlockedTarget(target)) return;
+                startX = x;
+                startY = y;
+                lastX = x;
+                lastTime = performance.now();
+                velocityX = 0;
+                deltaX = 0;
+                tracking = true;
+                horizontalLock = false;
+            };
+
+            const moveGesture = (x, y, ev) => {
+                if (!tracking) return;
+                const dx = x - startX;
+                const dy = y - startY;
+
+                if (!horizontalLock) {
+                    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                    if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+                        horizontalLock = true;
+                        track.classList.add('is-dragging');
+                    } else {
+                        // Dikey kaydırmaya (pan-y) tam izin ver
+                        tracking = false;
+                        return;
+                    }
+                }
+
+                if (horizontalLock && ev && ev.cancelable) {
+                    ev.preventDefault();
+                }
+
+                const now = performance.now();
+                const dt = Math.max(1, now - lastTime);
+                velocityX = (x - lastX) / dt;
+                lastX = x;
+                lastTime = now;
+
+                if ((currentPage === 0 && dx > 0) || (currentPage === 1 && dx < 0)) {
+                    deltaX = dx * 0.25;
+                } else {
+                    deltaX = dx;
+                }
+
+                const width = viewport.clientWidth || window.innerWidth || 1;
+                const basePct = currentPage === 0 ? 0 : -50;
+                const movePct = (deltaX / width) * 50;
+                const clamped = Math.max(-55, Math.min(5, basePct + movePct));
+                track.style.transform = `translate3d(${clamped}%, 0, 0)`;
+            };
+
+            const endGesture = () => {
+                if (!tracking) return;
+                const wasHorizontal = horizontalLock;
+                const finalDx = deltaX;
+                const finalVel = velocityX;
+
+                tracking = false;
+                horizontalLock = false;
+                pointerId = null;
+                deltaX = 0;
+                velocityX = 0;
+
+                track.classList.remove('is-dragging');
+                track.style.transform = '';
+
+                if (!wasHorizontal) return;
+
+                const width = viewport.clientWidth || window.innerWidth || 360;
+                const distThreshold = Math.min(105, width * 0.22);
+                const velThreshold = 0.42;
+
+                if (currentPage === 0) {
+                    if (finalDx < -distThreshold || finalVel < -velThreshold) {
+                        goToPage(1, true);
+                    } else {
+                        goToPage(0, true);
+                    }
+                } else {
+                    if (finalDx > distThreshold || finalVel > velThreshold) {
+                        goToPage(0, true);
+                    } else {
+                        goToPage(1, true);
+                    }
+                }
+            };
+
+            viewport.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    startGesture(e.touches[0].clientX, e.touches[0].clientY, e.target);
+                }
+            }, { passive: true });
+
+            viewport.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    moveGesture(e.touches[0].clientX, e.touches[0].clientY, e);
+                }
+            }, { passive: false });
+
+            viewport.addEventListener('touchend', endGesture);
+            viewport.addEventListener('touchcancel', endGesture);
+
+            if (window.PointerEvent) {
+                viewport.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    pointerId = e.pointerId;
+                    startGesture(e.clientX, e.clientY, e.target);
+                });
+                window.addEventListener('pointermove', (e) => {
+                    if (!tracking || e.pointerId !== pointerId) return;
+                    moveGesture(e.clientX, e.clientY, e);
+                }, { passive: false });
+                window.addEventListener('pointerup', (e) => {
+                    if (e.pointerId === pointerId) endGesture();
+                });
+                window.addEventListener('pointercancel', (e) => {
+                    if (e.pointerId === pointerId) endGesture();
+                });
+            } else {
+                let mouseDown = false;
+                viewport.addEventListener('mousedown', (e) => {
+                    if (e.button !== 0) return;
+                    mouseDown = true;
+                    startGesture(e.clientX, e.clientY, e.target);
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!mouseDown || !tracking) return;
+                    moveGesture(e.clientX, e.clientY, null);
+                });
+                window.addEventListener('mouseup', () => {
+                    if (!mouseDown) return;
+                    mouseDown = false;
+                    endGesture();
+                });
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (isAnyModalOpen()) return;
+                const active = document.activeElement;
+                const tag = active ? active.tagName : '';
+                if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || (active && active.isContentEditable)) {
+                    return;
+                }
+                if (e.key === 'ArrowRight' && currentPage !== 1) {
+                    e.preventDefault();
+                    goToPage(1, true);
+                } else if (e.key === 'ArrowLeft' && currentPage !== 0) {
+                    e.preventDefault();
+                    goToPage(0, true);
+                }
+            });
+        }
+
+        // --- LOCALSTORAGE KALICILIĞI ---
+        function loadFromStorage() {
+            try {
+                let raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    for (const oldKey of LEGACY_KEYS) {
+                        const found = localStorage.getItem(oldKey);
+                        if (found) {
+                            raw = found;
+                            break;
+                        }
+                    }
+                }
+
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appData.selectedMonth = parsed.selectedMonth || getCurrentMonthString();
+                    appData.selectedSummaryDate = parsed.selectedSummaryDate || `${appData.selectedMonth}-01`;
+                    appData.budgetsByMonth = (parsed.budgetsByMonth && typeof parsed.budgetsByMonth === 'object') ? parsed.budgetsByMonth : {};
+                    appData.expenses = Array.isArray(parsed.expenses)
+                        ? parsed.expenses.filter((x) => x && typeof x.amount === 'number' && !Number.isNaN(x.amount))
+                        : [];
+                    appData.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
+                }
+
+                if (typeof appData.budgetsByMonth[appData.selectedMonth] !== 'number') {
+                    appData.budgetsByMonth[appData.selectedMonth] = 35000;
+                }
+            } catch (err) {
+                console.error('Veri yükleme hatası:', err);
+                appData.budgetsByMonth[appData.selectedMonth] = 35000;
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (err) {
+                console.error('Veri kaydetme hatası:', err);
+                showToast('Tarayıcı hafızasına kaydedilemedi.', 'error');
+            }
+        }
+
+        // --- KATEGORİLER ---
+        function normalizeCustomCat(item, idx) {
+            if (typeof item === 'string') {
+                return { name: item, color: EXTRA_COLORS[idx % EXTRA_COLORS.length], icon: '🏷️' };
+            }
+            return {
+                name: String(item.name || '').trim(),
+                color: item.color || EXTRA_COLORS[idx % EXTRA_COLORS.length],
+                icon: item.icon || '🏷️'
+            };
+        }
+
+        function getAllCategories() {
+            const list = [...DEFAULT_CATEGORIES];
+            appData.customCategories.forEach((raw, idx) => {
+                const norm = normalizeCustomCat(raw, idx);
+                if (norm.name && !list.some((c) => c.name.toLowerCase() === norm.name.toLowerCase())) {
+                    list.push(norm);
+                }
+            });
+            return list;
+        }
+
+        function getCategoryMeta(name) {
+            const match = getAllCategories().find((c) => c.name === name);
+            return match || { name: name || 'Diğer', color: '#64748b', icon: '📦' };
+        }
+
+        function populateCategorySelects() {
+            const all = getAllCategories();
+            const expSel = document.getElementById('expCategory');
+            const daySel = document.getElementById('dayExpCategory');
+            const editSel = document.getElementById('editCategory');
+            const filterSel = document.getElementById('filterCategory');
+
+            const prevFilter = (filterSel && filterSel.value) || 'ALL';
+            const html = all.map((c) => `<option value="${escapeHTML(c.name)}">${c.icon} ${escapeHTML(c.name)}</option>`).join('');
+
+            if (expSel) expSel.innerHTML = html;
+            if (daySel) daySel.innerHTML = html;
+            if (editSel) editSel.innerHTML = html;
+
+            if (filterSel) {
+                filterSel.innerHTML = `<option value="ALL">Tüm Kategoriler</option>` +
+                    all.map((c) => `<option value="${escapeHTML(c.name)}">${c.icon} ${escapeHTML(c.name)}</option>`).join('');
+                filterSel.value = Array.from(filterSel.options).some((o) => o.value === prevFilter) ? prevFilter : 'ALL';
+            }
+        }
+
+        document.getElementById('customCategoryForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameEl = document.getElementById('customCategoryName');
+            const iconEl = document.getElementById('customCategoryIcon');
+            const colorEl = document.getElementById('customCategoryColor');
+
+            const name = nameEl.value.trim();
+            const icon = (iconEl && iconEl.value) || '🏷️';
+            const color = (colorEl && colorEl.value) || EXTRA_COLORS[appData.customCategories.length % EXTRA_COLORS.length];
+
+            if (!name) return;
+            if (getAllCategories().some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+                showToast('Bu kategori zaten mevcut.', 'info');
+                return;
+            }
+
+            appData.customCategories.push({ name, icon, color });
+            saveToStorage();
+            populateCategorySelects();
+
+            const expSel = document.getElementById('expCategory');
+            const daySel = document.getElementById('dayExpCategory');
+            if (expSel) expSel.value = name;
+            if (daySel) daySel.value = name;
+
+            nameEl.value = '';
+            renderAll();
+            showToast(`${icon} "${name}" kategorisi eklendi.`, 'success');
+        });
+
+        // --- DÖNEM & BÜTÇE ---
+        function onMonthChange(newMonth) {
+            if (!newMonth) return;
+            appData.selectedMonth = newMonth;
+            if (typeof appData.budgetsByMonth[newMonth] !== 'number') {
+                appData.budgetsByMonth[newMonth] = 35000;
+            }
+            if (!appData.selectedSummaryDate.startsWith(newMonth)) {
+                appData.selectedSummaryDate = `${newMonth}-01`;
+                const sDate = document.getElementById('summaryDateInput');
+                if (sDate) sDate.value = appData.selectedSummaryDate;
+            }
+            setDefaultDateForMonth(newMonth);
+            saveToStorage();
+            renderAll();
+        }
+
+        function getActiveBudget() {
+            const val = appData.budgetsByMonth[appData.selectedMonth];
+            return typeof val === 'number' && !Number.isNaN(val) ? val : 0;
+        }
+
+        function openBudgetModal() {
+            document.getElementById('modalBudgetMonthLabel').textContent = appData.selectedMonth;
+            document.getElementById('budgetInput').value = getActiveBudget();
+            document.getElementById('budgetModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('budgetInput').focus(), 60);
+        }
+
+        function closeBudgetModal() {
+            document.getElementById('budgetModal').classList.add('hidden');
+        }
+
+        document.getElementById('budgetForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('budgetInput').value);
+            if (Number.isNaN(val) || val < 0) {
+                showToast('Geçerli bir bütçe tutarı girin.', 'error');
+                return;
+            }
+            appData.budgetsByMonth[appData.selectedMonth] = val;
+            saveToStorage();
+            closeBudgetModal();
+            renderAll();
+            showToast(`${appData.selectedMonth} dönemi bütçesi güncellendi.`, 'success');
+        });
+
+        // --- HARCAMA EKLEME, DÜZENLEME & SİLME ---
+        document.getElementById('expenseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('expAmount').value);
+            const category = document.getElementById('expCategory').value;
+            const description = document.getElementById('expDescription').value.trim();
+            const date = document.getElementById('expDate').value;
+            const payment = document.getElementById('expPayment').value;
+
+            if (Number.isNaN(amount) || amount <= 0 || !description || !date) {
+                showToast('Lütfen tutar, açıklama ve tarih alanlarını doldurun.', 'error');
+                return;
+            }
+
+            appData.expenses.unshift({
+                id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                amount,
+                category,
+                description,
+                date,
+                payment
+            });
+
+            appData.selectedSummaryDate = date;
+            const sDateEl = document.getElementById('summaryDateInput');
+            if (sDateEl) sDateEl.value = date;
+
+            const expMonth = date.slice(0, 7);
+            if (expMonth && expMonth !== appData.selectedMonth) {
+                appData.selectedMonth = expMonth;
+                const mEl = document.getElementById('selectedMonthInput');
+                if (mEl) mEl.value = expMonth;
+                if (typeof appData.budgetsByMonth[expMonth] !== 'number') {
+                    appData.budgetsByMonth[expMonth] = 35000;
+                }
+            }
+
+            saveToStorage();
+            document.getElementById('expAmount').value = '';
+            document.getElementById('expDescription').value = '';
+            renderAll();
+            showToast('Harcama eklendi.', 'success');
+        });
+
+        document.getElementById('dayQuickAddForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('dayExpAmount').value);
+            const category = document.getElementById('dayExpCategory').value;
+            const description = document.getElementById('dayExpDescription').value.trim();
+            const payment = document.getElementById('dayExpPayment').value;
+            const date = appData.selectedSummaryDate;
+
+            if (Number.isNaN(amount) || amount <= 0 || !description || !date) {
+                showToast('Lütfen tutar ve açıklama alanlarını doldurun.', 'error');
+                return;
+            }
+
+            appData.expenses.unshift({
+                id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                amount,
+                category,
+                description,
+                date,
+                payment
+            });
+
+            saveToStorage();
+            document.getElementById('dayExpAmount').value = '';
+            document.getElementById('dayExpDescription').value = '';
+            renderAll();
+            showToast(`${formatDateTR(date)} tarihine harcama eklendi.`, 'success');
+        });
+
+        function openEditModal(id) {
+            const item = appData.expenses.find((x) => x.id === id);
+            if (!item) return;
+
+            populateCategorySelects();
+            document.getElementById('editId').value = item.id;
+            document.getElementById('editAmount').value = item.amount;
+            document.getElementById('editDate').value = item.date;
+            document.getElementById('editDescription').value = item.description;
+            document.getElementById('editCategory').value = item.category;
+            document.getElementById('editPayment').value = item.payment;
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const amount = parseFloat(document.getElementById('editAmount').value);
+            const date = document.getElementById('editDate').value;
+            const description = document.getElementById('editDescription').value.trim();
+            const category = document.getElementById('editCategory').value;
+            const payment = document.getElementById('editPayment').value;
+
+            if (Number.isNaN(amount) || amount <= 0 || !description || !date) {
+                showToast('Geçerli harcama bilgileri girin.', 'error');
+                return;
+            }
+
+            const idx = appData.expenses.findIndex((x) => x.id === id);
+            if (idx !== -1) {
+                appData.expenses[idx] = { id, amount, date, description, category, payment };
+                saveToStorage();
+                closeEditModal();
+                renderAll();
+                showToast('Harcama güncellendi.', 'success');
+            }
+        });
+
+        function deleteExpense(id) {
+            appData.expenses = appData.expenses.filter((x) => x.id !== id);
+            saveToStorage();
+            renderAll();
+            showToast('Harcama silindi.', 'info');
+        }
+
+        // --- ANA PANEL RENDER ---
+        function getMonthExpenses() {
+            return appData.expenses.filter((e) => e.date && e.date.startsWith(appData.selectedMonth));
+        }
+
+        function renderAll() {
+            renderMainDashboard();
+            if (currentPage === 1) {
+                renderDaySummaryPage();
+            } else {
+                renderExpenseDaysStrip();
+            }
+            hydrateIcons(document);
+        }
+
+        function renderMainDashboard() {
+            const monthExpenses = getMonthExpenses();
+            const budget = getActiveBudget();
+
+            updateSummaryCards(monthExpenses, budget);
+            renderCharts(monthExpenses, budget);
+            renderCategoryBreakdown(monthExpenses, budget);
+            renderTable(monthExpenses);
+        }
+
+        function updateSummaryCards(expenses, budget) {
+            const totalSpent = expenses.reduce((s, x) => s + x.amount, 0);
+            const remaining = budget - totalSpent;
+            const usagePct = budget > 0 ? Math.round((totalSpent / budget) * 100) : (totalSpent > 0 ? 100 : 0);
+
+            const [yStr, mStr] = appData.selectedMonth.split('-');
+            const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
+            const dailyAvg = totalSpent / daysInMonth;
+            const dailyTarget = budget > 0 ? budget / daysInMonth : 0;
+
+            const catMap = {};
+            expenses.forEach((e) => {
+                catMap[e.category] = (catMap[e.category] || 0) + e.amount;
+            });
+            const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+            document.getElementById('statBudgetMonthLabel').textContent = `Dönem: ${appData.selectedMonth}`;
+            document.getElementById('statTotalBudget').textContent = formatTRY(budget);
+            document.getElementById('statTotalExpense').textContent = formatTRY(totalSpent);
+            document.getElementById('statTransactionCount').textContent = `${expenses.length} adet işlem`;
+            document.getElementById('statDailyAvgPace').textContent = `Günlük Ort: ${formatTRY(dailyAvg)}`;
+            document.getElementById('statTopCategory').textContent = sortedCats.length > 0 ? `En çok: ${sortedCats[0][0]}` : 'En çok: -';
+            document.getElementById('statDailyBudgetTarget').textContent = `Günlük bütçe hedefi: ${formatTRY(dailyTarget)}`;
+
+            const remEl = document.getElementById('statRemainingBudget');
+            const remStatusEl = document.getElementById('statRemainingStatus');
+            const alertBanner = document.getElementById('budgetAlertBanner');
+            const alertText = document.getElementById('budgetAlertText');
+            const bar = document.getElementById('budgetProgressBar');
+            const pctEl = document.getElementById('statUsagePercent');
+            const badgeEl = document.getElementById('statUsageBadge');
+
+            remEl.textContent = formatTRY(remaining);
+            pctEl.textContent = `%${usagePct}`;
+
+            const over = budget > 0 ? totalSpent > budget : totalSpent > 0;
+            if (over) {
+                remEl.style.color = 'var(--rose-600)';
+                remStatusEl.textContent = budget > 0 ? `${formatTRY(Math.abs(remaining))} bütçe aşımı` : 'Bütçe limiti ₺0';
+                remStatusEl.style.color = 'var(--rose-600)';
+                alertBanner.classList.remove('hidden');
+                alertText.textContent = `${appData.selectedMonth} döneminde harcamanız (${formatTRY(totalSpent)}) bütçe hedefini (${formatTRY(budget)}) aştı.`;
+
+                bar.style.width = '100%';
+                bar.style.backgroundColor = 'var(--rose-500)';
+                badgeEl.textContent = 'Aşıldı';
+                badgeEl.style.background = 'var(--rose-100)';
+                badgeEl.style.color = 'var(--rose-700)';
+            } else {
+                remEl.style.color = 'var(--emerald-600)';
+                remStatusEl.textContent = 'Bütçe dahilinde';
+                remStatusEl.style.color = 'var(--emerald-600)';
+                alertBanner.classList.add('hidden');
+
+                bar.style.width = `${Math.min(100, Math.max(0, usagePct))}%`;
+                if (usagePct >= 80) {
+                    bar.style.backgroundColor = 'var(--amber-500)';
+                    badgeEl.textContent = 'Dikkat';
+                    badgeEl.style.background = 'var(--amber-100)';
+                    badgeEl.style.color = 'var(--amber-600)';
+                } else {
+                    bar.style.backgroundColor = 'var(--emerald-500)';
+                    badgeEl.textContent = 'İyi';
+                    badgeEl.style.background = 'var(--emerald-50)';
+                    badgeEl.style.color = 'var(--emerald-700)';
+                }
+            }
+        }
+
+        // --- YEREL HTML5 CANVAS GRAFİKLERİ (SIFIR BAĞIMLILIK) ---
+        function prepareCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return null;
+            const parent = canvas.parentElement;
+            const width = Math.max(220, (parent && parent.clientWidth) || 320);
+            const height = Math.max(150, (parent && parent.clientHeight) || 200);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+            return { ctx, width, height };
+        }
+
+        function getThemePalette() {
+            const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            return {
+                textMain: dark ? '#f8fafc' : '#0f172a',
+                textMuted: dark ? '#94a3b8' : '#64748b',
+                gridLine: dark ? '#1e293b' : '#e2e8f0',
+                cardBg: dark ? '#111827' : '#ffffff'
+            };
+        }
+
+        function renderCharts(monthExpenses, budget) {
+            drawCategoryDoughnutCanvas(monthExpenses);
+            drawBudgetComparisonCanvas(monthExpenses, budget);
+            drawDailyTrendCanvas(monthExpenses, budget);
+            if (currentPage === 1) {
+                const targetDate = appData.selectedSummaryDate;
+                const dayExps = appData.expenses.filter((e) => e.date === targetDate);
+                const catMap = {};
+                dayExps.forEach((e) => { catMap[e.category] = (catMap[e.category] || 0) + e.amount; });
+                drawDayCategoryCanvas(Object.entries(catMap).sort((a, b) => b[1] - a[1]));
+            }
+        }
+
+        function drawCategoryDoughnutCanvas(monthExpenses) {
+            const emptyState = document.getElementById('emptyDoughnutState');
+            const canvas = document.getElementById('categoryDoughnutCanvas');
+            if (!canvas) return;
+
+            const catMap = {};
+            monthExpenses.forEach((e) => {
+                catMap[e.category] = (catMap[e.category] || 0) + e.amount;
+            });
+            const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+
+            if (entries.length === 0) {
+                canvas.style.display = 'none';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            canvas.style.display = 'block';
+            if (emptyState) emptyState.classList.add('hidden');
+
+            const prepared = prepareCanvas('categoryDoughnutCanvas');
+            if (!prepared) return;
+            const { ctx, width, height } = prepared;
+            const pal = getThemePalette();
+            const total = entries.reduce((s, [, v]) => s + v, 0);
+
+            const showLegendSide = width >= 340;
+            const ringAreaW = showLegendSide ? width * 0.52 : width;
+            const ringAreaH = showLegendSide ? height : height * 0.68;
+            const cx = ringAreaW / 2;
+            const cy = ringAreaH / 2;
+            const outerR = Math.max(36, Math.min(cx, cy) - 10);
+            const innerR = outerR * 0.6;
+
+            let startAngle = -Math.PI / 2;
+            entries.forEach(([catName, val]) => {
+                const meta = getCategoryMeta(catName);
+                const sliceAngle = (val / total) * Math.PI * 2;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, startAngle, endAngle);
+                ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = meta.color;
+                ctx.fill();
+
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = pal.cardBg;
+                ctx.stroke();
+
+                startAngle = endAngle;
+            });
+
+            ctx.fillStyle = pal.textMuted;
+            ctx.font = '700 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('TOPLAM', cx, cy - 4);
+
+            ctx.fillStyle = pal.textMain;
+            ctx.font = '800 12px sans-serif';
+            ctx.fillText(formatCompactTRY(total), cx, cy + 12);
+
+            if (showLegendSide) {
+                const legendX = ringAreaW + 10;
+                const maxItems = Math.min(entries.length, Math.floor((height - 16) / 22));
+                for (let i = 0; i < maxItems; i++) {
+                    const [name, val] = entries[i];
+                    const meta = getCategoryMeta(name);
+                    const pct = total > 0 ? ((val / total) * 100).toFixed(0) : 0;
+                    const y = 16 + i * 22;
+
+                    ctx.fillStyle = meta.color;
+                    ctx.beginPath();
+                    ctx.roundRect(legendX, y, 10, 10, 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = pal.textMain;
+                    ctx.font = '600 11px sans-serif';
+                    ctx.textAlign = 'left';
+                    const shortLabel = name.length > 14 ? name.slice(0, 13) + '…' : name;
+                    ctx.fillText(`${shortLabel} (%${pct})`, legendX + 16, y + 9);
+                }
+            }
+        }
+
+        function drawBudgetComparisonCanvas(monthExpenses, budget) {
+            const prepared = prepareCanvas('budgetComparisonCanvas');
+            if (!prepared) return;
+            const { ctx, width, height } = prepared;
+            const pal = getThemePalette();
+
+            const totalSpent = monthExpenses.reduce((s, e) => s + e.amount, 0);
+            const remaining = Math.max(0, budget - totalSpent);
+            const maxVal = Math.max(budget, totalSpent, remaining, 1);
+
+            const items = [
+                { label: 'Bütçe', value: budget, color: '#4f46e5' },
+                { label: 'Harcanan', value: totalSpent, color: totalSpent > budget && budget > 0 ? '#e11d48' : '#f59e0b' },
+                { label: 'Kalan', value: remaining, color: '#10b981' }
+            ];
+
+            const padTop = 26;
+            const padBottom = 30;
+            const padLeft = 14;
+            const padRight = 14;
+            const plotH = Math.max(50, height - padTop - padBottom);
+            const plotW = Math.max(120, width - padLeft - padRight);
+            const colW = plotW / items.length;
+            const barW = Math.min(48, Math.max(24, colW * 0.45));
+
+            // Taban çizgisi
+            ctx.strokeStyle = pal.gridLine;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop + plotH);
+            ctx.lineTo(width - padRight, padTop + plotH);
+            ctx.stroke();
+
+            items.forEach((item, idx) => {
+                const centerX = padLeft + colW * idx + colW / 2;
+                const barH = Math.round((item.value / maxVal) * (plotH - 8));
+                const barY = padTop + plotH - barH;
+                const barX = centerX - barW / 2;
+
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.roundRect(barX, barY, barW, Math.max(item.value > 0 ? 4 : 0, barH), [6, 6, 0, 0]);
+                ctx.fill();
+
+                ctx.fillStyle = pal.textMain;
+                ctx.font = '700 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(formatCompactTRY(item.value), centerX, Math.max(12, barY - 6));
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = '600 11px sans-serif';
+                ctx.fillText(item.label, centerX, padTop + plotH + 18);
+            });
+        }
+
+        function drawDailyTrendCanvas(monthExpenses, budget) {
+            const prepared = prepareCanvas('dailyTrendCanvas');
+            if (!prepared) return;
+            const { ctx, width, height } = prepared;
+            const pal = getThemePalette();
+
+            const [yStr, mStr] = appData.selectedMonth.split('-');
+            const year = parseInt(yStr, 10);
+            const month = parseInt(mStr, 10);
+            const daysInMonth = new Date(year, month, 0).getDate();
+
+            const dayTotals = Array(daysInMonth).fill(0);
+            monthExpenses.forEach((exp) => {
+                if (exp.date && exp.date.startsWith(appData.selectedMonth)) {
+                    const dayNum = parseInt(exp.date.split('-')[2], 10);
+                    if (dayNum >= 1 && dayNum <= daysInMonth) {
+                        dayTotals[dayNum - 1] += exp.amount;
+                    }
+                }
+            });
+
+            const dailyLimit = budget > 0 ? budget / daysInMonth : 0;
+            const maxVal = Math.max(...dayTotals, dailyLimit, 1);
+
+            const padLeft = 46;
+            const padRight = 12;
+            const padTop = 18;
+            const padBottom = 26;
+            const plotW = Math.max(100, width - padLeft - padRight);
+            const plotH = Math.max(60, height - padTop - padBottom);
+            const baseY = padTop + plotH;
+
+            // Yatay referans çizgileri
+            ctx.font = '500 10px sans-serif';
+            ctx.textAlign = 'right';
+            for (let g = 0; g <= 3; g++) {
+                const frac = g / 3;
+                const y = baseY - frac * plotH;
+                const val = maxVal * frac;
+
+                ctx.strokeStyle = pal.gridLine;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(width - padRight, y);
+                ctx.stroke();
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.fillText(formatCompactTRY(val), padLeft - 6, y + 3);
+            }
+
+            dailyChartHitAreas = [];
+            const slotW = plotW / daysInMonth;
+            const barW = Math.max(3, Math.min(20, slotW * 0.65));
+
+            dayTotals.forEach((val, idx) => {
+                const h = Math.round((val / maxVal) * plotH);
+                const x = padLeft + idx * slotW + (slotW - barW) / 2;
+                const y = baseY - h;
+                const iso = `${appData.selectedMonth}-${String(idx + 1).padStart(2, '0')}`;
+                const isOverDayLimit = dailyLimit > 0 && val > dailyLimit;
+                const isSelectedDay = iso === appData.selectedSummaryDate;
+
+                ctx.fillStyle = isSelectedDay ? '#4338ca' : (isOverDayLimit ? '#e11d48' : '#6366f1');
+                ctx.beginPath();
+                ctx.roundRect(x, y, barW, Math.max(val > 0 ? 3 : 0, h), [3, 3, 0, 0]);
+                ctx.fill();
+
+                dailyChartHitAreas.push({
+                    x: padLeft + idx * slotW,
+                    y: padTop,
+                    w: slotW,
+                    h: plotH + padBottom,
+                    iso
+                });
+
+                if (idx % 2 === 0 || daysInMonth <= 15) {
+                    ctx.fillStyle = isSelectedDay ? pal.textMain : pal.textMuted;
+                    ctx.font = isSelectedDay ? '700 10px sans-serif' : '500 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(String(idx + 1).padStart(2, '0'), padLeft + idx * slotW + slotW / 2, baseY + 15);
+                }
+            });
+        }
+
+        function setupDailyChartClick() {
+            const canvas = document.getElementById('dailyTrendCanvas');
+            if (!canvas) return;
+            canvas.style.cursor = 'pointer';
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const hit = dailyChartHitAreas.find((area) => x >= area.x && x <= area.x + area.w && y >= area.y && y <= area.y + area.h);
+                if (hit && hit.iso) {
+                    selectDateAndOpenDayPage(hit.iso);
+                }
+            });
+        }
+
+        function drawDayCategoryCanvas(sortedDayCats) {
+            const canvas = document.getElementById('dayCategoryCanvas');
+            const emptyState = document.getElementById('emptyDayChartState');
+            if (!canvas) return;
+
+            if (sortedDayCats.length === 0) {
+                canvas.style.display = 'none';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            canvas.style.display = 'block';
+            if (emptyState) emptyState.classList.add('hidden');
+
+            const prepared = prepareCanvas('dayCategoryCanvas');
+            if (!prepared) return;
+            const { ctx, width, height } = prepared;
+            const pal = getThemePalette();
+            const total = sortedDayCats.reduce((s, [, v]) => s + v, 0);
+
+            const cx = Math.min(72, width * 0.24);
+            const cy = height / 2;
+            const outerR = Math.max(32, Math.min(cx - 8, cy - 10));
+            const innerR = outerR * 0.58;
+
+            let startAngle = -Math.PI / 2;
+            sortedDayCats.forEach(([catName, val]) => {
+                const meta = getCategoryMeta(catName);
+                const slice = (val / total) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
+                ctx.arc(cx, cy, innerR, startAngle + slice, startAngle, true);
+                ctx.closePath();
+                ctx.fillStyle = meta.color;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = pal.cardBg;
+                ctx.stroke();
+                startAngle += slice;
+            });
+
+            const listX = cx * 2 + 18;
+            const maxRows = Math.min(sortedDayCats.length, Math.floor((height - 16) / 28));
+            for (let i = 0; i < maxRows; i++) {
+                const [catName, val] = sortedDayCats[i];
+                const meta = getCategoryMeta(catName);
+                const pct = total > 0 ? ((val / total) * 100).toFixed(0) : 0;
+                const y = 16 + i * 28;
+
+                ctx.fillStyle = meta.color;
+                ctx.beginPath();
+                ctx.roundRect(listX, y, 10, 10, 2);
+                ctx.fill();
+
+                ctx.fillStyle = pal.textMain;
+                ctx.font = '600 11px sans-serif';
+                ctx.textAlign = 'left';
+                const shortName = catName.length > 13 ? catName.slice(0, 12) + '…' : catName;
+                ctx.fillText(`${shortName} (%${pct})`, listX + 16, y + 9);
+
+                ctx.fillStyle = pal.textMuted;
+                ctx.font = '700 10px sans-serif';
+                ctx.fillText(formatTRY(val), listX + 16, y + 21);
+            }
+        }
+
+        // --- KATEGORİ KARTLARI, KATEGORİ TABLOSU & HARCAMA TABLOSU ---
+        function renderCategoryBreakdown(expenses, budget) {
+            const grid = document.getElementById('categoryBreakdownGrid');
+            const summaryTbody = document.getElementById('categorySummaryTableBody');
+            const totalSpent = expenses.reduce((s, e) => s + e.amount, 0);
+            const selectedFilter = document.getElementById('filterCategory').value;
+
+            const clearBtn = document.getElementById('clearCategoryFilterBtn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !selectedFilter || selectedFilter === 'ALL');
+            }
+
+            const catTotals = {};
+            const catCounts = {};
+            getAllCategories().forEach((c) => {
+                catTotals[c.name] = 0;
+                catCounts[c.name] = 0;
+            });
+            expenses.forEach((e) => {
+                catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
+                catCounts[e.category] = (catCounts[e.category] || 0) + 1;
+            });
+
+            if (grid) {
+                grid.innerHTML = Object.entries(catTotals).map(([catName, amt]) => {
+                    const meta = getCategoryMeta(catName);
+                    const share = totalSpent > 0 ? ((amt / totalSpent) * 100).toFixed(1) : '0.0';
+                    const isSelected = selectedFilter === catName;
+
+                    return `
+                        <button type="button" class="cat-tile ${isSelected ? 'selected' : ''}" onclick="setCategoryFilter('${escapeJS(catName)}')">
+                            <div class="flex items-center justify-between gap-2" style="margin-bottom:0.4rem;">
+                                <span class="flex items-center gap-1-5 truncate" style="font-size:0.8rem;font-weight:700;">
+                                    <span>${meta.icon}</span>
+                                    <span class="truncate">${escapeHTML(catName)}</span>
+                                </span>
+                                <span class="badge" style="background:var(--bg-card);border:1px solid var(--border-soft);color:var(--text-secondary);">%${share}</span>
+                            </div>
+                            <div style="font-size:0.95rem;font-weight:800;margin-bottom:0.45rem;">${formatTRY(amt)}</div>
+                            <div class="progress-track" style="height:0.38rem;">
+                                <div class="progress-fill" style="width:${Math.min(parseFloat(share), 100)}%;background:${meta.color};"></div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (summaryTbody) {
+                const sorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+                summaryTbody.innerHTML = sorted.map(([catName, amt]) => {
+                    const meta = getCategoryMeta(catName);
+                    const share = totalSpent > 0 ? ((amt / totalSpent) * 100).toFixed(1) : '0.0';
+                    const budgetShare = budget > 0 ? ((amt / budget) * 100).toFixed(1) : '0.0';
+                    const isSelected = selectedFilter === catName;
+
+                    return `
+                        <tr onclick="setCategoryFilter('${escapeJS(catName)}')" style="cursor:pointer;${isSelected ? 'background:var(--brand-50);' : ''}">
+                            <td style="font-weight:700;color:var(--text-main);">
+                                <span class="flex items-center gap-2">
+                                    <span style="width:0.65rem;height:0.65rem;border-radius:9999px;background:${meta.color};display:inline-block;"></span>
+                                    <span>${meta.icon}</span>
+                                    <span>${escapeHTML(catName)}</span>
+                                </span>
+                            </td>
+                            <td class="text-center" style="font-weight:600;">${catCounts[catName] || 0}</td>
+                            <td class="text-right" style="font-weight:800;color:var(--text-main);">${formatTRY(amt)}</td>
+                            <td class="text-right" style="font-size:0.78rem;font-weight:600;">
+                                %${share} ${budget > 0 ? `<span style="color:var(--text-muted);font-weight:500;">(Bütçenin %${budgetShare})</span>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function setCategoryFilter(catName) {
+            const sel = document.getElementById('filterCategory');
+            if (!sel) return;
+            sel.value = sel.value === catName ? 'ALL' : catName;
+            renderMainDashboard();
+        }
+
+        function toggleSort(field) {
+            if (sortState.field === field) {
+                sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortState.field = field;
+                sortState.direction = (field === 'amount' || field === 'date') ? 'desc' : 'asc';
+            }
+            renderTable(getMonthExpenses());
+        }
+
+        function renderTable(monthExpenses = getMonthExpenses()) {
+            const tbody = document.getElementById('expensesTableBody');
+            const emptyState = document.getElementById('emptyTableState');
+            if (!tbody || !emptyState) return;
+
+            const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const dFilter = document.getElementById('filterDate').value;
+            const cFilter = document.getElementById('filterCategory').value;
+            const pFilter = document.getElementById('filterPayment').value;
+
+            const filtered = monthExpenses.filter((item) => {
+                const matchQ = !q ||
+                    (item.description || '').toLowerCase().includes(q) ||
+                    (item.category || '').toLowerCase().includes(q) ||
+                    (item.payment || '').toLowerCase().includes(q);
+                const matchD = !dFilter || item.date === dFilter;
+                const matchC = cFilter === 'ALL' || item.category === cFilter;
+                const matchP = pFilter === 'ALL' || item.payment === pFilter;
+                return matchQ && matchD && matchC && matchP;
+            });
+
+            filtered.sort((a, b) => {
+                let cmp = 0;
+                if (sortState.field === 'amount') {
+                    cmp = a.amount - b.amount;
+                } else if (sortState.field === 'date') {
+                    cmp = String(a.date || '').localeCompare(String(b.date || ''));
+                } else {
+                    cmp = String(a[sortState.field] || '').localeCompare(String(b[sortState.field] || ''), 'tr');
+                }
+                return sortState.direction === 'asc' ? cmp : -cmp;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map((item) => {
+                const meta = getCategoryMeta(item.category);
+                return `
+                    <tr>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-ghost-icon" style="padding:0;min-height:auto;color:var(--brand-600);font-weight:700;" onclick="selectDateAndOpenDayPage('${escapeJS(item.date)}')" title="Bu günün özetine git">
+                                ${formatDateTR(item.date)}
+                            </button>
+                        </td>
+                        <td><span class="pill-cat"><span>${meta.icon}</span><span>${escapeHTML(item.category)}</span></span></td>
+                        <td style="font-weight:700;color:var(--text-main);">${escapeHTML(item.description)}</td>
+                        <td><span class="pill-pay">${escapeHTML(item.payment)}</span></td>
+                        <td class="text-right" style="font-weight:800;color:var(--text-main);white-space:nowrap;">${formatTRY(item.amount)}</td>
+                        <td class="text-center" style="white-space:nowrap;">
+                            <button type="button" class="btn btn-ghost-icon" onclick="openEditModal('${escapeJS(item.id)}')" title="Düzenle" data-icon="edit"></button>
+                            <button type="button" class="btn btn-ghost-icon" style="color:var(--rose-600);" onclick="deleteExpense('${escapeJS(item.id)}')" title="Sil" data-icon="trash"></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            hydrateIcons(tbody);
+        }
+
+        // --- SAYFA 2: GÜNLÜK ÖZET & TAKVİM ---
+        function onSummaryDateChange(isoDate) {
+            if (!isoDate) return;
+            appData.selectedSummaryDate = isoDate;
+            const m = isoDate.slice(0, 7);
+            if (m && m !== appData.selectedMonth) {
+                appData.selectedMonth = m;
+                const mEl = document.getElementById('selectedMonthInput');
+                if (mEl) mEl.value = m;
+                if (typeof appData.budgetsByMonth[m] !== 'number') {
+                    appData.budgetsByMonth[m] = 35000;
+                }
+                setDefaultDateForMonth(m);
+                renderMainDashboard();
+            }
+            saveToStorage();
+            renderDaySummaryPage();
+        }
+
+        function shiftSummaryDate(deltaDays) {
+            const dt = parseISODateLocal(appData.selectedSummaryDate);
+            dt.setDate(dt.getDate() + deltaDays);
+            const nextIso = toISODateLocal(dt);
+            const sInput = document.getElementById('summaryDateInput');
+            if (sInput) sInput.value = nextIso;
+            onSummaryDateChange(nextIso);
+        }
+
+        function goToTodaySummary() {
+            const today = getTodayISOString();
+            const sInput = document.getElementById('summaryDateInput');
+            if (sInput) sInput.value = today;
+            onSummaryDateChange(today);
+        }
+
+        function selectDateAndOpenDayPage(isoDate) {
+            appData.selectedSummaryDate = isoDate;
+            const sInput = document.getElementById('summaryDateInput');
+            if (sInput) sInput.value = isoDate;
+            saveToStorage();
+            goToPage(1, true);
+        }
+
+        function renderDaySummaryPage() {
+            const targetDate = appData.selectedSummaryDate;
+            const monthStr = targetDate.slice(0, 7);
+            const budget = typeof appData.budgetsByMonth[monthStr] === 'number'
+                ? appData.budgetsByMonth[monthStr]
+                : getActiveBudget();
+
+            const [yStr, mStr] = monthStr.split('-');
+            const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
+            const dailyLimit = budget > 0 ? budget / daysInMonth : 0;
+
+            const dayExps = appData.expenses.filter((e) => e.date === targetDate);
+            const dayTotal = dayExps.reduce((s, e) => s + e.amount, 0);
+            const count = dayExps.length;
+            const avg = count > 0 ? dayTotal / count : 0;
+
+            const dateObj = parseISODateLocal(targetDate);
+            const longTitle = new Intl.DateTimeFormat('tr-TR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(dateObj);
+
+            document.getElementById('dayPageHeading').textContent = longTitle;
+            document.getElementById('dayEndDateCaption').textContent = `${formatDateTR(targetDate)} Gün Sonu Toplamı`;
+            document.getElementById('dayEndTotal').textContent = formatTRY(dayTotal);
+            document.getElementById('dayFooterTotal').textContent = formatTRY(dayTotal);
+            document.getElementById('dayTxCount').textContent = `${count} İşlem`;
+            document.getElementById('dayAvgTx').textContent = `İşlem ortalaması: ${formatTRY(avg)}`;
+            document.getElementById('dayDailyPaceLimit').textContent = formatTRY(dailyLimit);
+
+            const paceEl = document.getElementById('dayPaceComparison');
+            if (dailyLimit <= 0) {
+                paceEl.textContent = 'Bu ay için bütçe hedefi girilmemiş';
+                paceEl.style.color = 'var(--text-muted)';
+            } else if (dayTotal > dailyLimit) {
+                paceEl.textContent = `Günlük hedefin ${formatTRY(dayTotal - dailyLimit)} üzerinde`;
+                paceEl.style.color = 'var(--rose-600)';
+            } else {
+                paceEl.textContent = `Günlük hedefin ${formatTRY(dailyLimit - dayTotal)} altında`;
+                paceEl.style.color = 'var(--emerald-600)';
+            }
+
+            const catTotals = {};
+            dayExps.forEach((e) => {
+                catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
+            });
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            document.getElementById('dayCatCountBadge').textContent = `${sortedCats.length} Kategori`;
+
+            if (sortedCats.length > 0) {
+                const topMeta = getCategoryMeta(sortedCats[0][0]);
+                document.getElementById('dayTopCategoryName').textContent = `${topMeta.icon} ${sortedCats[0][0]}`;
+                document.getElementById('dayTopCategoryAmount').textContent = `Günlük Tutar: ${formatTRY(sortedCats[0][1])}`;
+            } else {
+                document.getElementById('dayTopCategoryName').textContent = '-';
+                document.getElementById('dayTopCategoryAmount').textContent = 'Harcama yok';
+            }
+
+            const listEl = document.getElementById('dayCategoryBreakdownList');
+            if (sortedCats.length === 0) {
+                listEl.innerHTML = `<div style="padding:1.5rem;border-radius:0.75rem;border:1px dashed var(--border-strong);text-align:center;font-size:0.8rem;color:var(--text-muted);">${formatDateTR(targetDate)} tarihinde harcama kaydı bulunmuyor.</div>`;
+            } else {
+                listEl.innerHTML = sortedCats.map(([catName, amt]) => {
+                    const meta = getCategoryMeta(catName);
+                    const pct = dayTotal > 0 ? ((amt / dayTotal) * 100).toFixed(1) : '0.0';
+                    return `
+                        <div class="day-cat-row">
+                            <div class="flex items-center justify-between gap-2" style="margin-bottom:0.4rem;">
+                                <span class="flex items-center gap-2" style="font-size:0.85rem;font-weight:700;">
+                                    <span>${meta.icon}</span>
+                                    <span>${escapeHTML(catName)}</span>
+                                    <span class="badge" style="background:var(--bg-card);border:1px solid var(--border-soft);color:var(--text-secondary);">%${pct}</span>
+                                </span>
+                                <span style="font-size:0.88rem;font-weight:800;">${formatTRY(amt)}</span>
+                            </div>
+                            <div class="progress-track" style="height:0.45rem;">
+                                <div class="progress-fill" style="width:${Math.min(parseFloat(pct), 100)}%;background:${meta.color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            drawDayCategoryCanvas(sortedCats);
+
+            document.getElementById('dayItemizedTitle').textContent = `${formatDateTR(targetDate)} Tarihli Harcamalar`;
+            document.getElementById('dayItemizedTotalBadge').textContent = `Gün Sonu: ${formatTRY(dayTotal)}`;
+
+            const dayTbody = document.getElementById('dayExpensesTableBody');
+            const emptyDayTable = document.getElementById('emptyDayTableState');
+
+            if (dayExps.length === 0) {
+                dayTbody.innerHTML = '';
+                emptyDayTable.classList.remove('hidden');
+            } else {
+                emptyDayTable.classList.add('hidden');
+                dayTbody.innerHTML = dayExps.map((item) => {
+                    const meta = getCategoryMeta(item.category);
+                    return `
+                        <tr>
+                            <td><span class="pill-cat"><span>${meta.icon}</span><span>${escapeHTML(item.category)}</span></span></td>
+                            <td style="font-weight:700;color:var(--text-main);">${escapeHTML(item.description)}</td>
+                            <td><span class="pill-pay">${escapeHTML(item.payment)}</span></td>
+                            <td class="text-right" style="font-weight:800;color:var(--text-main);white-space:nowrap;">${formatTRY(item.amount)}</td>
+                            <td class="text-center" style="white-space:nowrap;">
+                                <button type="button" class="btn btn-ghost-icon" onclick="openEditModal('${escapeJS(item.id)}')" title="Düzenle" data-icon="edit"></button>
+                                <button type="button" class="btn btn-ghost-icon" style="color:var(--rose-600);" onclick="deleteExpense('${escapeJS(item.id)}')" title="Sil" data-icon="trash"></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderExpenseDaysStrip();
+            hydrateIcons(document);
+        }
+
+        function renderExpenseDaysStrip() {
+            const strip = document.getElementById('expenseDaysStrip');
+            const badge = document.getElementById('activeMonthDaysBadge');
+            if (!strip || !badge) return;
+
+            const monthExps = appData.expenses.filter((e) => e.date && e.date.startsWith(appData.selectedMonth));
+            const dayMap = {};
+            monthExps.forEach((e) => {
+                dayMap[e.date] = (dayMap[e.date] || 0) + e.amount;
+            });
+
+            const dates = Object.keys(dayMap).sort();
+            badge.textContent = `${dates.length} farklı günde işlem var`;
+
+            if (dates.length === 0) {
+                strip.innerHTML = `<span style="font-size:0.76rem;color:var(--text-muted);">Bu ayda kayıtlı harcama günü yok. Takvimden tarih seçebilirsiniz.</span>`;
+                return;
+            }
+
+            strip.innerHTML = dates.map((d) => {
+                const active = d === appData.selectedSummaryDate;
+                const [, mPart, dPart] = d.split('-');
+                return `
+                    <button type="button" class="day-pill ${active ? 'active' : ''}" onclick="const inp=document.getElementById('summaryDateInput');if(inp)inp.value='${escapeJS(d)}';onSummaryDateChange('${escapeJS(d)}');">
+                        <div style="font-size:0.7rem;font-weight:700;opacity:0.85;">${dPart}.${mPart}</div>
+                        <div style="font-size:0.8rem;font-weight:800;">${formatTRY(dayMap[d])}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // --- ÖRNEK VERİ, SIFIRLAMA & DIŞA/İÇE AKTARMA ---
+        function loadDemoData() {
+            const m = appData.selectedMonth;
+            const makeDate = (day) => `${m}-${String(day).padStart(2, '0')}`;
+
+            const sample = [
+                { id: 's1_' + m, amount: 12500, category: 'Faturalar', description: 'Kira ve Aidat', date: makeDate(2), payment: 'Banka Kartı' },
+                { id: 's2_' + m, amount: 2450.5, category: 'Yemek & Market', description: 'Haftalık Market Alışverişi', date: makeDate(3), payment: 'Kredi Kartı' },
+                { id: 's3_' + m, amount: 540, category: 'Yemek & Market', description: 'Kahve ve Atıştırmalık', date: makeDate(3), payment: 'Nakit' },
+                { id: 's4_' + m, amount: 1180, category: 'Faturalar', description: 'Elektrik, Su ve İnternet', date: makeDate(4), payment: 'Banka Kartı' },
+                { id: 's5_' + m, amount: 790, category: 'Ulaşım', description: 'Akaryakıt / Toplu Taşıma', date: makeDate(5), payment: 'Kredi Kartı' },
+                { id: 's6_' + m, amount: 1650, category: 'Alışveriş', description: 'Giyim ve Kişisel İhtiyaç', date: makeDate(5), payment: 'Kredi Kartı' },
+                { id: 's7_' + m, amount: 720, category: 'Eğitim & Kitap', description: 'Kitap ve Online Kurs', date: makeDate(6), payment: 'Banka Kartı' },
+                { id: 's8_' + m, amount: 680, category: 'Eğlence & Sosyal', description: 'Sinema ve Sosyal Buluşma', date: makeDate(7), payment: 'Kredi Kartı' },
+                { id: 's9_' + m, amount: 460, category: 'Sağlık', description: 'Eczane', date: makeDate(8), payment: 'Nakit' }
+            ];
+
+            appData.expenses = appData.expenses.filter((e) => !e.date.startsWith(m));
+            appData.expenses.unshift(...sample);
+            if (typeof appData.budgetsByMonth[m] !== 'number') {
+                appData.budgetsByMonth[m] = 35000;
+            }
+            appData.selectedSummaryDate = makeDate(5);
+            const sInput = document.getElementById('summaryDateInput');
+            if (sInput) sInput.value = appData.selectedSummaryDate;
+
+            saveToStorage();
+            renderAll();
+            showToast(`${m} dönemi için örnek veriler yüklendi.`, 'success');
+        }
+
+        function confirmResetAll() {
+            showConfirmModal(
+                'Tüm Verileri Sıfırla',
+                'Tüm aylardaki bütçeleriniz, harcamalarınız ve özel kategorileriniz kalıcı olarak silinecek. Emin misiniz?',
+                () => {
+                    appData.budgetsByMonth = { [appData.selectedMonth]: 35000 };
+                    appData.expenses = [];
+                    appData.customCategories = [];
+                    saveToStorage();
+                    populateCategorySelects();
+                    renderAll();
+                    showToast('Tüm veriler sıfırlandı.', 'info');
+                }
+            );
+        }
+
+        function exportCSV() {
+            const monthExps = getMonthExpenses();
+            if (monthExps.length === 0) {
+                showToast('Seçili ayda dışa aktarılacak harcama bulunmuyor.', 'error');
+                return;
+            }
+            let csv = '\uFEFFTarih;Kategori;Açıklama;Ödeme Türü;Tutar (TL)\n';
+            monthExps.forEach((item) => {
+                const desc = `"${String(item.description || '').replace(/"/g, '""')}"`;
+                const amt = Number(item.amount || 0).toFixed(2).replace('.', ',');
+                csv += `${formatDateTR(item.date)};${item.category};${desc};${item.payment};${amt}\n`;
+            });
+            triggerDownload(csv, `ButcePro_${appData.selectedMonth}.csv`, 'text/csv;charset=utf-8;');
+            showToast('CSV dosyası indirildi.', 'success');
+        }
+
+        function exportJSON() {
+            triggerDownload(JSON.stringify(appData, null, 2), `ButcePro_Yedek_${appData.selectedMonth}.json`, 'application/json');
+            showToast('JSON yedeği indirildi.', 'success');
+        }
+
+        function downloadHTMLFile() {
+            const content = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            triggerDownload(content, 'index.html', 'text/html;charset=utf-8;');
+            showToast('index.html dosyası indirildi.', 'success');
+        }
+
+        function triggerJSONImport() {
+            const inp = document.getElementById('jsonImportInput');
+            if (inp) inp.click();
+        }
+
+        function handleJSONImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || !Array.isArray(imported.expenses)) {
+                        showToast('Geçersiz JSON dosyası.', 'error');
+                        return;
+                    }
+                    appData.selectedMonth = imported.selectedMonth || appData.selectedMonth;
+                    appData.selectedSummaryDate = imported.selectedSummaryDate || `${appData.selectedMonth}-01`;
+                    appData.budgetsByMonth = (imported.budgetsByMonth && typeof imported.budgetsByMonth === 'object') ? imported.budgetsByMonth : appData.budgetsByMonth;
+                    appData.expenses = imported.expenses.filter((x) => x && typeof x.amount === 'number' && !Number.isNaN(x.amount));
+                    appData.customCategories = Array.isArray(imported.customCategories) ? imported.customCategories : [];
+
+                    document.getElementById('selectedMonthInput').value = appData.selectedMonth;
+                    document.getElementById('summaryDateInput').value = appData.selectedSummaryDate;
+                    saveToStorage();
+                    populateCategorySelects();
+                    renderAll();
+                    showToast('JSON verileri içe aktarıldı.', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('JSON dosyası okunamadı.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function openPublishModal() {
+            document.getElementById('publishModal').classList.remove('hidden');
+        }
+
+        function closePublishModal() {
+            document.getElementById('publishModal').classList.add('hidden');
+        }
+
+        // --- YARDIMCI FONKSİYONLAR ---
+        function parseISODateLocal(isoStr) {
+            const [y, m, d] = (isoStr || getTodayISOString()).split('-').map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function toISODateLocal(dateObj) {
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatTRY(amount) {
+            const num = Number(amount || 0);
+            try {
+                return new Intl.NumberFormat('tr-TR', {
+                    style: 'currency',
+                    currency: 'TRY',
+                    minimumFractionDigits: 2
+                }).format(num);
+            } catch (_) {
+                return `₺${num.toFixed(2)}`;
+            }
+        }
+
+        function formatCompactTRY(amount) {
+            const val = Number(amount || 0);
+            if (Math.abs(val) >= 1000000) return `₺${(val / 1000000).toFixed(1)}M`;
+            if (Math.abs(val) >= 1000) return `₺${(val / 1000).toFixed(1)}B`;
+            return `₺${Math.round(val)}`;
+        }
+
+        function formatDateTR(isoDate) {
+            if (!isoDate) return '-';
+            const parts = String(isoDate).split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            el.className = 'toast-item';
+            if (type === 'error') el.style.backgroundColor = '#e11d48';
+            else if (type === 'info') el.style.backgroundColor = '#4f46e5';
+            el.textContent = message;
+            container.appendChild(el);
+
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 260);
+            }, 2800);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            modal.classList.remove('hidden');
+
+            const okBtn = document.getElementById('confirmOkBtn');
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, (tag) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        function escapeJS(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
